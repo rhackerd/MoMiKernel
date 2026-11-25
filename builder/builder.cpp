@@ -23,13 +23,13 @@ namespace fs = std::filesystem;
 #define CXX       "clang++"
 #define CXXFLAGS  "-target aarch64-none-elf -std=c++20 -ffreestanding " \
                   "-fno-exceptions -fno-rtti -mgeneral-regs-only " \
-                  "-Wall -Wextra -Ikernel/inc"
+                  "-Wall -Wextra -Ikernel/inc -mstrict-align"
 #define DEPFLAGS  "-MMD -MP"
 #define LD        "ld.lld"
 #define LDFLAGS   "-T " LINKER_SCRIPT " -nostdlib"
 #define OBJCOPY   "llvm-objcopy"
 #define QEMU      "qemu-system-aarch64"
-#define QEMUFLAGS "-M raspi4b -serial stdio -smp 4 -dtb ./bcm2711-rpi-4-b.dtb"
+#define QEMUFLAGS "-M raspi4b -serial stdio -smp 4 -m 2G -dtb ./bcm2711-rpi-4-b.dtb"
 
 #define COMPDB_FILE    "compile_commands.json"
 

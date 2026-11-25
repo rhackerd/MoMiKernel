@@ -1,25 +1,31 @@
 [
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -c kernel/src/devices/pl011.cpp -o build/src/devices/pl011.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/pl011.cpp -o build/src/devices/pl011.o",
     "file": "kernel/src/devices/pl011.cpp",
     "output": "build/src/devices/pl011.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -c kernel/src/mm/mmu.cpp -o build/src/mm/mmu.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/allocator.cpp -o build/src/mm/allocator.o",
+    "file": "kernel/src/mm/allocator.cpp",
+    "output": "build/src/mm/allocator.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/mmu.cpp -o build/src/mm/mmu.o",
     "file": "kernel/src/mm/mmu.cpp",
     "output": "build/src/mm/mmu.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -c kernel/src/boot.S -o build/src/boot.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/boot.S -o build/src/boot.o",
     "file": "kernel/src/boot.S",
     "output": "build/src/boot.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -c kernel/src/main.cpp -o build/src/main.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/main.cpp -o build/src/main.o",
     "file": "kernel/src/main.cpp",
     "output": "build/src/main.o"
   },

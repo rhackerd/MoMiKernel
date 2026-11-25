@@ -13,11 +13,18 @@ namespace Driver::PL011 {
     };
 
     void _put(const char* c) {
-        while (c) {
-            if (*c == '\n') break;
-            _putc(*c);
-            c++;
+        while (*c) {
+            if (*c == '\n') _putc('\r');
+            _putc(*c++);
         }
+    }
+
+    void _put_hex(uint64_t v) {
+        static constexpr char digits[] = "0123456789abcdef";
+        char buf[19] = "0x";
+        for (int i = 0; i < 16; i++) buf[2+i] = digits[(v >> (60 - 4 * i)) & 0xF];
+        buf[18] = '\0';
+        _put(buf);
     }
 };
 

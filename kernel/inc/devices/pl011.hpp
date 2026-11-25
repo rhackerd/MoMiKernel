@@ -21,6 +21,7 @@ namespace Driver::PL011 {
 
     void _putc(char c);
     void _put(const char*);
+    void _put_hex(u64 v);
 };
 
 MOMI_NAMESPACE_END

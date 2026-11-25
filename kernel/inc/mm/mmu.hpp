@@ -5,12 +5,14 @@
 
 #include "config.hpp"
 #include "types.hpp"
+
+void* phys_to_virt(u64 pa);
+
 MOMI_NAMESPACE_BEGIN
 
 namespace Memory {
 
     void set_mair(u64 mair_val);
-
 
     u64 build_tcr(u8 t0sz, u8 t1sz, u8 inner_cache, u8 outer_cache, u8 shareability);
     u64 build_tcr();

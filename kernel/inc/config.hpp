@@ -6,3 +6,5 @@
 #define MOMI_NAMESPACE_BEGIN    namespace MoMi_Kernel {
     
 #define MOMI_NAMESPACE_END      }
+
+#define EARLY_DEBUG_UART        true
