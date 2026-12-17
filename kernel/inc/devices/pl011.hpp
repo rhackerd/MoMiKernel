@@ -13,11 +13,13 @@ namespace Driver::PL011 {
     constexpr u64 UART_DR   = 0x00;
     constexpr u64 UART_FR   = 0x18;
     constexpr u32 FR_TXFF   = 1u << 5;
-    static u64 g_uart_base  = UART0_PA;
+    inline u64 g_uart_base  = UART0_PA;   // PA pre-MMU, VA once remapped
 
     static inline volatile u32& uart_reg(u64 off) {
         return *reinterpret_cast<volatile u32*>(g_uart_base + off);
     }
+
+    inline void set_base(u64 base) { g_uart_base = base; }
 
     void _putc(char c);
     void _put(const char*);

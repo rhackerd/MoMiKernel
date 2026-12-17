@@ -3,23 +3,26 @@
 
 // Manual access for the aarch64 mmu
 
+#pragma once
+
 #include "config.hpp"
 #include "types.hpp"
 
+// Set once kmain_high runs from TTBR1. One shared instance across all TUs.
+inline bool g_mmu_enabled = false;
+
 void* phys_to_virt(u64 pa);
+u64   virt_to_phys(const void* va); // direct-map VAs only
 
 MOMI_NAMESPACE_BEGIN
 
 namespace Memory {
 
     void set_mair(u64 mair_val);
-
-    u64 build_tcr(u8 t0sz, u8 t1sz, u8 inner_cache, u8 outer_cache, u8 shareability);
-    u64 build_tcr();
     void set_tcr(u64 tcr_val);
 
-    void set_ttbr0(u64 physical_address);
-    void set_tttr1(u64 physical_address);
+    // Drop the low identity map: TTBR0 walks disabled (TCR.EPD0) + TLB flush
+    void disable_ttbr0();
 
     struct Address_Space {
         u64 ttbr0_phys;

@@ -13,7 +13,8 @@ SECTIONS
     /* Linked (VMA) high, loaded (LMA) low: high VA = KIMAGE_BASE + PA */
     . = KIMAGE_BASE + LOAD_BASE;
 
-    _kernel_start = .;
+    __kernel_start = .;
+    __text_start = .;
 
     .boot : AT(ADDR(.boot) - KIMAGE_BASE) {
         KEEP(*(.text.boot))
@@ -23,9 +24,17 @@ SECTIONS
         *(.text .text.*)
     }
 
+    . = ALIGN(4K);
+    __text_end = .;
+    __rodata_start = .;
+
     .rodata ALIGN(4K) : AT(ADDR(.rodata) - KIMAGE_BASE) {
         *(.rodata .rodata.*)
     }
+
+    . = ALIGN(4K);
+    __rodata_end = .;
+    __data_start = .;
 
     .data ALIGN(4K) : AT(ADDR(.data) - KIMAGE_BASE) {
         *(.data .data.*)
@@ -44,7 +53,9 @@ SECTIONS
         stack_top = .;
     }
 
-    _kernel_end = .;
+    . = ALIGN(4K);
+
+    __kernel_end = .;
 
     /DISCARD/ : {
         *(.comment)

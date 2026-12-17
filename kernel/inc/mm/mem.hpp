@@ -144,8 +144,9 @@ namespace Memory {
             return Pte((next_table_pa & ADDR_MASK) | 0b11);
         }
 
-        static constexpr Pte block(u64 pa, const PageAttrs& a) {
-            return Pte(leaf(pa, a, 0b01));
+        static constexpr Pte block(u64 pa, const PageAttrs& a, u64 block_size) {
+            // assert((pa & (block_size - 1)) == 0);
+            return Pte(leaf(pa & ~(block_size - 1), a, 0b01));
         }
 
         static constexpr Pte page(u64 pa, const PageAttrs& a) {

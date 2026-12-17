@@ -71,7 +71,9 @@ namespace Util {
 
     static inline u32 align4(u32 x) { return (x + 3u) & ~3u; }
 
-    static int add_reg(struct fdt_mem_info* out, const u8*reg, u32 len, u32 ac, u32 sc) {
+    // append every (base, size) pair of a reg property to arr
+    static int add_reg(fdt_range* arr, u32* count, u64* total,
+                       const u8*reg, u32 len, u32 ac, u32 sc) {
         u32 entry = (ac + sc) * 4;
         if (entry == 0)
             return FDT_ERR_CELLS;
@@ -80,9 +82,9 @@ namespace Util {
             u64 base = read_cells(reg+off, ac);
             u64 size = read_cells(reg+off+ac * 4, sc);
             if (size == 0) continue;
-            if (out->mem_count >= FDT_MAX_RANGES) return FDT_ERR_FULL;
-            out->mem[out->mem_count++] = (fdt_range) { base, size };
-            out->mem_total += size;
+            if (*count >= FDT_MAX_RANGES) return FDT_ERR_FULL;
+            arr[(*count)++] = (fdt_range) { base, size };
+            if (total) *total += size;
         }
         return FDT_OK;
     }
@@ -125,6 +127,13 @@ namespace Util {
         const u8* reg = nullptr;
         u32 reg_len = 0;
 
+        // /reserved-memory children with a reg are carved out of usable RAM.
+        // Dynamic ones (size + alloc-ranges only, e.g. CMA) have no reg and are skipped.
+        int in_resmem = 0;
+        u32 rac = 2, rsc = 1;
+        const u8* rreg = nullptr;
+        u32 rreg_len = 0;
+
 
         while (p + 4 <= end) {
             u32 tok = be32(p);
@@ -143,15 +152,26 @@ namespace Util {
                         node_is_mem = is_memory_name(name);
                         reg = nullptr;
                         reg_len = 0;
+                        in_resmem = str_eq(name, "reserved-memory");
+                        rac = ac; rsc = sc;
+                    } else if (depth == 3 && in_resmem) {
+                        rreg = nullptr;
+                        rreg_len = 0;
                     }
                     break;
                 }
                 case FDT_END_NODE: {
                     if (depth == 2 && node_is_mem && reg) {
-                        int err = add_reg(out, reg, reg_len, ac, sc);
+                        int err = add_reg(out->mem, &out->mem_count, &out->mem_total,
+                                          reg, reg_len, ac, sc);
                         if (err) return err;
                     }
-                    if (depth == 2) node_is_mem = 0;
+                    if (depth == 3 && in_resmem && rreg) {
+                        int err = add_reg(out->rsv, &out->rsv_count, nullptr,
+                                          rreg, rreg_len, rac, rsc);
+                        if (err) return err;
+                    }
+                    if (depth == 2) { node_is_mem = 0; in_resmem = 0; }
                     if (--depth == 0) return FDT_OK;
                     break;
                 }
@@ -167,6 +187,12 @@ namespace Util {
                         if (str_eq(pname, "#address-cells") && len == 4) ac = be32(val);
                         else if(str_eq(pname, "#size-cells") && len == 4) sc = be32(val);
                         if (ac > 2 || sc > 2) return FDT_ERR_CELLS;
+                    } else if (depth == 2 && in_resmem) {
+                        if (str_eq(pname, "#address-cells") && len == 4) rac = be32(val);
+                        else if (str_eq(pname, "#size-cells") && len == 4) rsc = be32(val);
+                        if (rac > 2 || rsc > 2) return FDT_ERR_CELLS;
+                    } else if (depth == 3 && in_resmem) {
+                        if (str_eq(pname, "reg")) { rreg = val; rreg_len = len; }
                     }else if (depth == 2) {
                         if (str_eq(pname, "device_type") && len >= 7 && str_eq((const char*)val, "memory")) node_is_mem = 1;
                         else if(str_eq(pname, "reg")) { reg = val; reg_len = len;}

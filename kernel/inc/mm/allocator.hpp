@@ -8,7 +8,11 @@
 #include "types.hpp"
 MOMI_NAMESPACE_BEGIN
 
+
+
 namespace Memory {
+
+    
 
     constexpr u64 PAGE_SHIFT = 12;
     constexpr u64 PAGE_SIZE = 1ull << PAGE_SHIFT;
@@ -17,9 +21,13 @@ namespace Memory {
     constexpr u32 MAX_ZONES = 4;
     constexpr u64 PA_INVALID = ~0ull;
 
+
+    struct Range { u64 start, end; }; // [start, end) PA
+
     // allocates a contigious RAM region. Pages starts as RESERVED
     // Metadata comes from the start of the region
-    void init_zone(u64 base_pa, u64 size);
+    // false if the zone is empty, MAX_ZONES is hit, or the metadata doesn't fit
+    bool init_zone(u64 base_pa, u64 size, const Range* rsv, u32 nrsv);
 
     // Mark [start_pa, end_pa) as usable. Called once per usable range
     // zones are registered, ranges are clamped to zones and skip zone metadata
