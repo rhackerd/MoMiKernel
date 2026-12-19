@@ -7,6 +7,7 @@
 #include "vfs.hpp"
 MOMI_NAMESPACE_BEGIN
 
-void FS_Init();
+Node* FS_Root();
+bool FS_Init();
 
 MOMI_NAMESPACE_END

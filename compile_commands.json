@@ -19,9 +19,27 @@
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/kvfs.cpp -o build/src/kvfs.o",
+    "file": "kernel/src/kvfs.cpp",
+    "output": "build/src/kvfs.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/drivers/rpi4b/fb/fb.cpp -o build/src/drivers/rpi4b/fb/fb.o",
+    "file": "kernel/src/drivers/rpi4b/fb/fb.cpp",
+    "output": "build/src/drivers/rpi4b/fb/fb.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
     "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/table.cpp -o build/src/mm/table.o",
     "file": "kernel/src/mm/table.cpp",
     "output": "build/src/mm/table.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/slab.cpp -o build/src/mm/slab.o",
+    "file": "kernel/src/mm/slab.cpp",
+    "output": "build/src/mm/slab.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
@@ -43,9 +61,21 @@
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mem.cpp -o build/src/mem.o",
+    "file": "kernel/src/mem.cpp",
+    "output": "build/src/mem.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
     "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/boot.S -o build/src/boot.o",
     "file": "kernel/src/boot.S",
     "output": "build/src/boot.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/SI.cpp -o build/src/SI.o",
+    "file": "kernel/src/SI.cpp",
+    "output": "build/src/SI.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",

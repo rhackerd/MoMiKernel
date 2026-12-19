@@ -1,15 +1,20 @@
 // Copyright 2026 rhacker.
 // SPDX-License-Identifier: GPL-2.0-only
 
+#include "SI.hpp"
 #include "config.hpp"
 #include "devices/pl011.hpp"
+#include "kvfs.hpp"
 #include "mm/allocator.hpp"
+#include "mm/slab.hpp"
 #include "mm/table.hpp"
 #include "mmfinder.hpp"
+#include "rootfs.hpp"
 #include "types.hpp"
 #include "mm/mem.hpp"
 #include "mm/mmu.hpp"
 #include "exceptions.hpp"
+#include "vfs.hpp"
 
 volatile u64 spin_address = 0;
 
@@ -221,7 +226,19 @@ extern "C" void kmain(u64 dtb_pa) {
                     KERNEL_IMAGE_BASE);
 };
 
+using namespace MoMi_Kernel;
 
+static void ls(Node* dir) {
+    if (!dir || !dir->ops || !dir->ops->readdir) { early_put("ls: no readdir\n"); return; }
+
+    u64 cookie = 0;
+    DirEntry de;
+    while (dir->ops->readdir(dir, &cookie, &de) == OK) {
+        early_put(de.type == NodeType::Dir ? "  d " : "  f ");
+        for (u8 i = 0; i < de.nameLen; i++) early_putc(de.name[i]);
+        early_putc('\n');
+    }
+}
 
 extern "C" [[noreturn]] void kmain_high() {
     using namespace MoMi_Kernel::Memory;
@@ -269,7 +286,47 @@ extern "C" [[noreturn]] void kmain_high() {
     pfree(pg);
     early_put("free pages "); early_hex_put(free_pages()); early_putc('\n');
 
-    
+    using namespace MoMi_Kernel;
+
+    if (!Memory::kmalloc_init())    early_put("kmalloc_init FAILED\n");
+    if (!FS_Init())                 early_put("FS_Init FAILED\n");
+
+    Node* root = FS_Root();
+
+    if (!KVFS_Init(root)) early_put("KVFS_Init Failed");
+
+    Node* sys = get_sys_node();
+    Node* v = nullptr;
+    int r = sys->ops->lookup(sys, "version", 7, NodeType::File, &v);
+    if (r != OK) {
+        early_put("lookup version FAILED\n");
+    } else {
+        char buf[5];
+        u64 off = 0;
+        early_put("/sys/version: ");
+        for (;;) {
+            long n = v->ops->read(v, off, buf, sizeof(buf) - 1);
+            if (n <= 0) break;
+            buf[n] = 0;
+            early_put(buf);
+            off += n;
+        }
+        v->ops->release(v);
+    }
+
+    SI_Init();
+
+    early_put("free pages "); early_hex_put(free_pages()); early_putc('\n');
+
+    SI_Entry* e = SI_Alloc();
+    e->info.width = 640; e->info.height = 480;
+    e->info.pitch = 2560; e->info.format = PixelFormat::XRGB8888;
+    e->info.bufSize = 2560ull * 480;
+    int sr = SI_Add(e);
+
+    early_put("SI_Add -> "); early_hex_put((u64)sr); early_putc('\n');
+    early_put("/sys/dev:\n"); ls(get_dev_node());
+    early_put("/sys:\n");     ls(get_sys_node());
 
     for (;;) asm volatile("wfe");
 }

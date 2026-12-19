@@ -3,22 +3,34 @@
 
 #include "rootfs.hpp"
 #include "config.hpp"
+#include "mm/slab_typed.hpp"
+#include "types.hpp"
 #include <vfs.hpp>
 
 MOMI_NAMESPACE_BEGIN
 
-constexpr usize MAX_ENTRIES = 32;
+namespace {
+
+constexpr usize MAX_ENTRIES = 256;
 
 struct RootEntry {
-    char name[32];
+    char name[128];
     usize len;
     Node node;
+    RootEntry* parent;
+    RootEntry* first_child;
+    RootEntry* next_child;
+    void* data;
 };
 
-RootEntry   g_entries[MAX_ENTRIES];
+Memory::ObjectCache<RootEntry> g_entries;
+RootEntry   g_root;
 usize       g_count = 0;
+u32         g_next_ino = 2;
 Mount       g_rootMount;
-Node        g_rootNode;
+char        g_rootPath[] = "/";
+
+inline RootEntry* entry_of(Node*n) { return static_cast<RootEntry*>(n->priv); }
 
 bool name_eq(const char* a, usize alen, const char* b, usize blen) {
     if (alen != blen) return false;
@@ -26,70 +38,134 @@ bool name_eq(const char* a, usize alen, const char* b, usize blen) {
     return true;
 }
 
-int empty_lookup (Node*, const char*, usize, Node**)       { return E_NOENT; }
-int empty_readdir(Node*, u64*, DirEntry*)                   { return END_DIR; }
-void noop_release(Node*) {}
-
-NodeOps g_emptyOps = {
-    .lookup = empty_lookup, .read = nullptr, .write = nullptr, .create = nullptr,
-    .unlink = nullptr, .readdir = empty_readdir, .release = noop_release,
-};
-
-int root_lookup(Node* dir, const char* name, usize len, Node** out) {
-    for (usize i = 0; i < g_count; i++) {{
-        if (name_eq(g_entries[i].name, g_entries[i].len, name, len)) {
-            g_entries[i].node.refs++;
-            *out = &g_entries[i].node;
-            return OK;
-        }
-    }}
-    return E_NOENT;
+RootEntry* child_at(RootEntry* dir, usize index) {
+    RootEntry* c = dir->first_child;
+    while (c && index--) c = c->next_child;
+    return c;
 }
 
-static int root_create(Node*, const char* name, usize len, NodeType type, Node** out) {
-    if (type != NodeType::Dir) return E_INVAL;
-    if (len == 0 || len >= sizeof(g_entries[0].name)) return E_INVAL;
-    for (usize i = 0; i < g_count; i++) {
-        if (name_eq(g_entries[i].name, g_entries[i].len, name, len)) return E_EXIST;
+RootEntry* find_child(RootEntry* dir, const char* name, usize len) {
+    for (RootEntry* c = dir->first_child; c; c = c->next_child) {
+        if (name_eq(c->name, c->len, name, len)) return c;
     }
-    if (g_count == MAX_ENTRIES) return E_NOSPC;
+    return nullptr;
+};
 
-    RootEntry& e = g_entries[g_count];
-    for (usize i = 0; i < len; i++) e.name[i] = name[i];
-    e.name[len] = 0;
-    e.node = Node{NodeType::Dir, (u32)(g_count + 2), 1, &g_rootMount, &g_emptyOps, nullptr};
-    g_count++;
+void link_child(RootEntry* parent, RootEntry* e) {
+    if (!parent->first_child) { parent->first_child =e; return; }
+    RootEntry* t = parent->first_child;
+    while (t->next_child) t = t->next_child;
+    t->next_child = e;
+}
 
-    if (out) { e.node.refs++; *out = &e.node;}
+int dir_lookup(Node* dir, const char* name, usize len, NodeType type, Node** out) {
+    if (!dir || !out) return E_INVAL;
+    RootEntry* c = find_child(entry_of(dir), name, len);
+    if (!c) return E_NOENT;
+    if (c->node.type != type) return E_NOTDIR;
+    c->node.refs++;
+    *out = &c->node;
     return OK;
 }
 
-static int root_readdir(Node* dir, u64* cookie, DirEntry* out) {
-    if (*cookie >= g_count) return END_DIR;
-    const RootEntry& e = g_entries[*cookie];
-    out->ino = e.node.ino;
-    out->type = NodeType::Dir;
-    out->nameLen = (u8)e.len;
-    for (usize i = 0; i <= e.len; i++) out->name[i] = e.name[i];
+int dir_create(Node* dir, const char* name, usize len, NodeType type, Node** out) {
+    if (!dir) return E_INVAL;
+    if (type != NodeType::Dir) return E_INVAL;
+    if (len == 0 || len >= sizeof(RootEntry::name)) return E_INVAL;
+
+    RootEntry* parent = entry_of(dir);
+    if (find_child(parent, name, len)) return E_EXIST;
+    if (g_count >= MAX_ENTRIES) return E_NOSPC;
+
+    RootEntry* e = g_entries.create();
+    if (!e) return E_NOSPC;
+
+    for (usize i = 0; i<len; i++) e->name[i] = name[i];
+    e->name[len] = 0;
+    e->len = len;
+    e->parent = parent;
+    e->node = Node{NodeType::Dir, g_next_ino++, 1, dir->mount, dir->ops, e};
+
+    if (!parent->first_child) {
+        parent->first_child = e;
+    } else {
+        RootEntry* t = parent->first_child;
+        while (t->next_child) t = t->next_child;
+        t->next_child = e;
+    }
+    g_count++;
+
+    if (out) { e->node.refs++; *out = &e->node; }
+    return OK;
+}
+
+int dir_readdir(Node* dir, u64* cookie, DirEntry* out) {
+    if (!dir || !cookie || !out) return E_INVAL;
+    RootEntry* c = child_at(entry_of(dir), *cookie);
+    if (!c) return END_DIR;
+    out->ino = c->node.ino;
+    out->type = c->node.type;
+    out->nameLen = static_cast<u8>(c->len);
+    for (usize i = 0; i <= c->len; i++) out->name[i] = c->name[i];
     (*cookie)++;
     return OK;
 }
 
+void dir_release(Node*n) {
+    if (n && n->refs) n->refs--;
+}
 
 
-static NodeOps g_rootOps = {
-    .lookup = root_lookup,
+
+NodeOps g_rootOps = {
+    .lookup = dir_lookup,
     .read = nullptr,
     .write = nullptr,
-    .create = root_create,
+    .create = dir_create,
     .unlink = nullptr,
-    .readdir = root_readdir,
-    .release = noop_release
+    .readdir = dir_readdir,
+    .release = dir_release
 };
 
-void FS_Init() {
-    g_rootNode  = Node{NodeType::Dir, 1, 1, &g_rootMount, &g_rootOps, nullptr};
-    g_rootMount = Mount{&g_rootNode, "/", nullptr, nullptr};
+}
+
+void FS_Release(Node*n) { if (n && n->refs) n->refs--; }
+
+void* FS_Data(Node* n) { return n ? entry_of(n)->data : nullptr; }
+
+int FS_AddFile(Node* dir, const char* name, usize len, NodeOps* ops, void* data, Node** out) {
+    if (!dir || !ops || len == 0 || len>= sizeof(RootEntry::name)) return E_INVAL;
+    RootEntry* parent = entry_of(dir);
+    if (find_child(parent, name, len)) return E_EXIST;
+    if (g_count >= MAX_ENTRIES) return E_NOSPC;
+
+    RootEntry* e = g_entries.create();
+    if (!e) return E_NOSPC;
+    for (usize i = 0; i < len; i++) e->name[i] = name[i];
+    e->name[len]    = 0;
+    e->len          = len;
+    e->parent       = parent;
+    e->data         = data;
+    e->node         = Node{NodeType::File, g_next_ino++, 1, dir->mount, ops, e};
+    link_child(parent, e);
+    g_count++;
+
+    if (out) { e->node.refs++; *out = &e->node; }
+    return OK;
+}
+
+Node* FS_Root() { return &g_root.node; }
+
+bool FS_Init() {
+    if (!g_entries.init()) return false;
+
+    g_root.name[0]      = 0;
+    g_root.len          = 0;
+    g_root.parent       = nullptr;
+    g_root.node         = Node{NodeType::Dir, 1, 1, &g_rootMount, &g_rootOps, &g_root};
+    g_rootMount         = Mount{&g_root.node, g_rootPath, nullptr, nullptr};
+    return true;
 };
+
 
 MOMI_NAMESPACE_END
