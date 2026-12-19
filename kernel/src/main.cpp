@@ -4,6 +4,7 @@
 #include "SI.hpp"
 #include "config.hpp"
 #include "devices/pl011.hpp"
+#include "drivers/rpi4b/fb/fb.hpp"
 #include "kvfs.hpp"
 #include "mm/allocator.hpp"
 #include "mm/slab.hpp"
@@ -291,6 +292,8 @@ extern "C" [[noreturn]] void kmain_high() {
     if (!Memory::kmalloc_init())    early_put("kmalloc_init FAILED\n");
     if (!FS_Init())                 early_put("FS_Init FAILED\n");
 
+    early_put(" --- Early init done ---\n");
+
     Node* root = FS_Root();
 
     if (!KVFS_Init(root)) early_put("KVFS_Init Failed");
@@ -316,17 +319,41 @@ extern "C" [[noreturn]] void kmain_high() {
 
     SI_Init();
 
-    early_put("free pages "); early_hex_put(free_pages()); early_putc('\n');
+    if (!Driver::RPI4B::FB::Init()) {
+        early_put("FB: "); early_put(Driver::RPI4B::FB::Last_Error()); early_putc('\n');
+    }
 
-    SI_Entry* e = SI_Alloc();
-    e->info.width = 640; e->info.height = 480;
-    e->info.pitch = 2560; e->info.format = PixelFormat::XRGB8888;
-    e->info.bufSize = 2560ull * 480;
-    int sr = SI_Add(e);
-
-    early_put("SI_Add -> "); early_hex_put((u64)sr); early_putc('\n');
     early_put("/sys/dev:\n"); ls(get_dev_node());
     early_put("/sys:\n");     ls(get_sys_node());
+
+    SI_Entry* s = SI_Get(0);
+    if (!s) {
+        early_put("no screen\n");
+    } else {
+        const u32 W = s->info.width, H = s->info.height;
+        early_put("screen "); early_hex_put(W); early_put(" x "); early_hex_put(H);
+        early_put(" pitch "); early_hex_put(s->info.pitch); early_putc('\n');
+
+        auto px = [&](u32 x, u32 y) -> u32* {
+            return reinterpret_cast<u32*>(static_cast<u8*>(s->bufVirt) + (u64)y * s->info.pitch) + x;
+        };
+
+        for (u32 y = 0; y < H; y++)                       // black background
+            for (u32 x = 0; x < W; x++) *px(x, y) = 0x00000000;
+
+        for (u32 y = 40; y < 160; y++)                    // red, green, blue blocks
+            for (u32 x = 0; x < 200; x++) {
+                *px(40 + x,  y) = 0x00FF0000;
+                *px(260 + x, y) = 0x0000FF00;
+                *px(480 + x, y) = 0x000000FF;
+            }
+
+        for (u32 x = 0; x < W; x++) { *px(x, 0) = 0x00FFFFFF; *px(x, H - 1) = 0x00FFFFFF; }   // top and bottom edge
+        for (u32 y = 0; y < H; y++) { *px(0, y) = 0x00FFFFFF; *px(W - 1, y) = 0x00FFFFFF; }   // left and right edge
+
+        SI_Rect all{0, 0, W, H};
+        s->ops->present(s, &all);
+    }
 
     for (;;) asm volatile("wfe");
 }

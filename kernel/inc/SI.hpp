@@ -57,6 +57,8 @@ struct SI_Entry {
     u32 modeCount = 0, currentMode = 0;
     SI_Ops* ops = nullptr;
     SI_Entry* next = nullptr;
+
+    void* owner     = nullptr;
 };
 
 constexpr u32 PixelFormat_Bpp(PixelFormat f) {
@@ -71,6 +73,10 @@ bool        SI_Init();
 SI_Entry*   SI_Alloc();
 void        SI_Free(SI_Entry* si);
 int         SI_Add(SI_Entry* si);
+
+int         SI_Claim(SI_Entry* si, void* owner);
+int         SI_Release(SI_Entry* si, void* owner);
+
 int         SI_Remove(SI_Entry* si);
 SI_Entry*   SI_Get(u32 id);
 u32         SI_Count();

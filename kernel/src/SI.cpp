@@ -128,4 +128,21 @@ u32 SI_Count() {
     return n;
 }
 
+int SI_Claim(SI_Entry *si, void *owner) {
+    if (!si || !owner) return E_INVAL;
+
+    void *expected  = nullptr;
+    if (__atomic_compare_exchange_n(&si->owner, &expected, owner, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return OK;
+    return expected == owner ? OK : E_BUSY;
+}
+
+int SI_Release(SI_Entry* si, void* owner) {
+    if (!si || !owner) return E_INVAL;
+
+    void* expected = owner;
+    if (__atomic_compare_exchange_n(&si->owner, &expected, nullptr, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return OK;
+
+    return E_INVAL;
+}
+
 MOMI_NAMESPACE_END
