@@ -19,6 +19,12 @@
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/font_data.cpp -o build/src/font_data.o",
+    "file": "kernel/src/font_data.cpp",
+    "output": "build/src/font_data.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
     "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/kvfs.cpp -o build/src/kvfs.o",
     "file": "kernel/src/kvfs.cpp",
     "output": "build/src/kvfs.o"
@@ -28,6 +34,18 @@
     "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/drivers/rpi4b/fb/fb.cpp -o build/src/drivers/rpi4b/fb/fb.o",
     "file": "kernel/src/drivers/rpi4b/fb/fb.cpp",
     "output": "build/src/drivers/rpi4b/fb/fb.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/dtbvfs.cpp -o build/src/dtbvfs.o",
+    "file": "kernel/src/dtbvfs.cpp",
+    "output": "build/src/dtbvfs.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/tr.cpp -o build/src/tr.o",
+    "file": "kernel/src/tr.cpp",
+    "output": "build/src/tr.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
@@ -52,6 +70,12 @@
     "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/mmu.cpp -o build/src/mm/mmu.o",
     "file": "kernel/src/mm/mmu.cpp",
     "output": "build/src/mm/mmu.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/klog.cpp -o build/src/klog.o",
+    "file": "kernel/src/klog.cpp",
+    "output": "build/src/klog.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",

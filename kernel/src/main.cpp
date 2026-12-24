@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
 #include "SI.hpp"
+#include "TR.hpp"
 #include "config.hpp"
 #include "devices/pl011.hpp"
 #include "drivers/rpi4b/fb/fb.hpp"
+#include "dtbvfs.hpp"
+#include "klog.hpp"
 #include "kvfs.hpp"
 #include "mm/allocator.hpp"
 #include "mm/slab.hpp"
@@ -16,6 +19,8 @@
 #include "mm/mmu.hpp"
 #include "exceptions.hpp"
 #include "vfs.hpp"
+
+
 
 volatile u64 spin_address = 0;
 
@@ -128,7 +133,11 @@ using MoMi_Kernel::Memory::kvmm;
 // identity-map root (TTBR0), freed by kmain_high once we run from TTBR1
 static u64 g_id_root = MoMi_Kernel::Memory::PA_INVALID;
 
+u64 g_dtb_pa = 0;
+
 extern "C" void kmain(u64 dtb_pa) {
+
+    g_dtb_pa = dtb_pa;
 
     using namespace MoMi_Kernel::Driver::PL011;
 
@@ -235,9 +244,26 @@ static void ls(Node* dir) {
     u64 cookie = 0;
     DirEntry de;
     while (dir->ops->readdir(dir, &cookie, &de) == OK) {
-        early_put(de.type == NodeType::Dir ? "  d " : "  f ");
-        for (u8 i = 0; i < de.nameLen; i++) early_putc(de.name[i]);
-        early_putc('\n');
+        kprint(de.type == NodeType::Dir ? "  d " : "  f ");
+        kprint(de.name);
+        kprint("\n");
+    }
+}
+
+static void tree(Node* dir, u32 depth = 0) {
+    u64 cookie = 0;
+    DirEntry de;
+    while (dir->ops->readdir(dir, &cookie, &de) == OK) {
+        for (u32 i = 0; i < depth; i++) kprint("  ");
+        kprint(de.name);
+
+        if (de.type != NodeType::Dir) { kprint("\n"); continue; }
+        kprint("/\n");
+
+        Node* child = nullptr;
+        if (dir->ops->lookup(dir, de.name, de.nameLen, NodeType::Dir, &child) != OK) continue;
+        tree(child, depth + 1);
+        child->ops->release(child);
     }
 }
 
@@ -292,26 +318,31 @@ extern "C" [[noreturn]] void kmain_high() {
     if (!Memory::kmalloc_init())    early_put("kmalloc_init FAILED\n");
     if (!FS_Init())                 early_put("FS_Init FAILED\n");
 
-    early_put(" --- Early init done ---\n");
+
+    kprint(" --- Early init done ---\n");
 
     Node* root = FS_Root();
 
-    if (!KVFS_Init(root)) early_put("KVFS_Init Failed");
+    if (!KVFS_Init(root)) kprint("KVFS_Init Failed");
+
+    if (dtb_to_vfs(phys_to_virt(g_dtb_pa)) != OK) kprint("dtb_to_vfs FAILED\n");
+
+    Driver::PL011::init_D_high();
 
     Node* sys = get_sys_node();
     Node* v = nullptr;
     int r = sys->ops->lookup(sys, "version", 7, NodeType::File, &v);
     if (r != OK) {
-        early_put("lookup version FAILED\n");
+        kprint("lookup version FAILED\n");
     } else {
         char buf[5];
         u64 off = 0;
-        early_put("/sys/version: ");
+        kprint("/sys/version: ");
         for (;;) {
             long n = v->ops->read(v, off, buf, sizeof(buf) - 1);
             if (n <= 0) break;
             buf[n] = 0;
-            early_put(buf);
+            kprint(buf);
             off += n;
         }
         v->ops->release(v);
@@ -320,40 +351,19 @@ extern "C" [[noreturn]] void kmain_high() {
     SI_Init();
 
     if (!Driver::RPI4B::FB::Init()) {
-        early_put("FB: "); early_put(Driver::RPI4B::FB::Last_Error()); early_putc('\n');
+        kprint("FB: "); kprint(Driver::RPI4B::FB::Last_Error()); kprint("\n");
     }
 
-    early_put("/sys/dev:\n"); ls(get_dev_node());
-    early_put("/sys:\n");     ls(get_sys_node());
+    kprint("/sys/dev:\n"); ls(get_dev_node());
+    kprint("/sys:\n");     ls(get_sys_node());
 
     SI_Entry* s = SI_Get(0);
     if (!s) {
-        early_put("no screen\n");
+        kprint("no screen\n");
     } else {
-        const u32 W = s->info.width, H = s->info.height;
-        early_put("screen "); early_hex_put(W); early_put(" x "); early_hex_put(H);
-        early_put(" pitch "); early_hex_put(s->info.pitch); early_putc('\n');
-
-        auto px = [&](u32 x, u32 y) -> u32* {
-            return reinterpret_cast<u32*>(static_cast<u8*>(s->bufVirt) + (u64)y * s->info.pitch) + x;
-        };
-
-        for (u32 y = 0; y < H; y++)                       // black background
-            for (u32 x = 0; x < W; x++) *px(x, y) = 0x00000000;
-
-        for (u32 y = 40; y < 160; y++)                    // red, green, blue blocks
-            for (u32 x = 0; x < 200; x++) {
-                *px(40 + x,  y) = 0x00FF0000;
-                *px(260 + x, y) = 0x0000FF00;
-                *px(480 + x, y) = 0x000000FF;
-            }
-
-        for (u32 x = 0; x < W; x++) { *px(x, 0) = 0x00FFFFFF; *px(x, H - 1) = 0x00FFFFFF; }   // top and bottom edge
-        for (u32 y = 0; y < H; y++) { *px(0, y) = 0x00FFFFFF; *px(W - 1, y) = 0x00FFFFFF; }   // left and right edge
-
-        SI_Rect all{0, 0, W, H};
-        s->ops->present(s, &all);
+        TR_DrawText(s, 0, 0, "Welcome in NovaOS", TR_WHITE, TR_BLACK, 0);
     }
+
 
     for (;;) asm volatile("wfe");
 }

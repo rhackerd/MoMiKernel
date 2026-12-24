@@ -3,6 +3,8 @@
 
 #include "devices/pl011.hpp"
 #include "config.hpp"
+#include "dtbvfs.hpp"
+#include "klog.hpp"
 
 MOMI_NAMESPACE_BEGIN
 
@@ -26,6 +28,25 @@ namespace Driver::PL011 {
         buf[18] = '\0';
         _put(buf);
     }
+
+    namespace {
+        void _pl011_klog(const char* text, usize len) {
+            for (usize i = 0; i < len;i++) {
+                _putc(*text);
+                text++;
+            }
+        };
+    };
+
+    bool init_D_high() {
+        DtbDevice* dev;
+        if (dtb_find("arm,pl011", dev)) {
+            set_kprint_fn(_pl011_klog);
+            return true;
+        }else {
+            return false;
+        }
+    };
 };
 
 MOMI_NAMESPACE_END

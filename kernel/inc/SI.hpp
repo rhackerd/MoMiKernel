@@ -8,6 +8,8 @@
 #include "vfs.hpp"
 MOMI_NAMESPACE_BEGIN
 
+struct TR_Entry;
+
 // Mainly a helper for drivers, so they just say SI_add instead of doing all the works this does themselfs
 struct SI_Entry;
 
@@ -59,6 +61,8 @@ struct SI_Entry {
     SI_Entry* next = nullptr;
 
     void* owner     = nullptr;
+
+    TR_Entry* entry;
 };
 
 constexpr u32 PixelFormat_Bpp(PixelFormat f) {

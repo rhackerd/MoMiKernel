@@ -11,7 +11,7 @@ MOMI_NAMESPACE_BEGIN
 
 namespace {
 
-constexpr usize MAX_ENTRIES = 256;
+constexpr usize MAX_ENTRIES = 8192;
 
 struct RootEntry {
     char name[128];

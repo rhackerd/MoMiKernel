@@ -7,4 +7,4 @@
     
 #define MOMI_NAMESPACE_END      }
 
-#define EARLY_DEBUG_UART        true
+#define EARLY_DEBUG_UART        false
