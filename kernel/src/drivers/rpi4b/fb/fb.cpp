@@ -4,6 +4,7 @@
 #include "drivers/rpi4b/fb/fb.hpp"
 #include "SI.hpp"
 #include "config.hpp"
+#include "dtbvfs.hpp"
 #include "mm/mem.hpp"
 #include "mm/mmu.hpp"
 #include "mm/table.hpp"
@@ -89,6 +90,9 @@ namespace Driver::RPI4B::FB {
     SI_Entry*   Screen()        { return g_si; }
 
     bool Init(uint32_t width, u32 height) {
+        DtbDevice dev;
+        if (!dtb_find("brcm,bcm2835-mbox", &dev)) { g_err = "no mailbox"; return false; }
+
         if (g_si) return true;
         if (width == 0 || height == 0) { g_err = "bad size"; return false; };
 

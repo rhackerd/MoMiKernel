@@ -39,8 +39,8 @@ namespace Driver::PL011 {
     };
 
     bool init_D_high() {
-        DtbDevice* dev;
-        if (dtb_find("arm,pl011", dev)) {
+        DtbDevice dev;
+        if (dtb_find("arm,pl011", &dev)) {
             set_kprint_fn(_pl011_klog);
             return true;
         }else {

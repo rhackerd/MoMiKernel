@@ -222,4 +222,20 @@ int TR_DrawText(SI_Entry* si, u32 col, u32 row, const char* s, u32 fg, u32 bg, u
     return static_cast<int>(n);
 }
 
+namespace {
+
+    long tr_write(Node* n, u64 off, const void* buf, usize len) {
+        return OK;
+    }
+
+    NodeOps g_tr_ops = {
+        .write = tr_write
+    };
+
+}
+
+int TR_Init_Vfs(SI_Entry *SI) {
+
+}
+
 MOMI_NAMESPACE_END

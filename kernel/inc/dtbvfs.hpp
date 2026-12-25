@@ -17,5 +17,6 @@ struct DtbDevice {
 
 int dtb_to_vfs(const void* blob);
 bool dtb_find(const char* compatible, DtbDevice* out);
+bool dtb_has(const char* name, usize len, const char* compatible);
 
 MOMI_NAMESPACE_END

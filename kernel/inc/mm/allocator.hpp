@@ -35,7 +35,7 @@ namespace Memory {
     void release_range(u64 start_pa, u64 end_pa);
 
     // allocs 2^order contigious pages, returns PA or PA_INVALID
-    u64 palloc(u32 order);
+    u64 palloc(u32 order, u64 limit_pa = ~0ull);
 
     // free a block returned by palloc(). The order is recovered from metadata
     void pfree(u64 pa);

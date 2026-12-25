@@ -4,6 +4,7 @@
 #include "SI.hpp"
 #include "TR.hpp"
 #include "config.hpp"
+#include "devices/ns16550.hpp"
 #include "devices/pl011.hpp"
 #include "drivers/rpi4b/fb/fb.hpp"
 #include "dtbvfs.hpp"
@@ -277,57 +278,38 @@ extern "C" [[noreturn]] void kmain_high() {
     kvmm.on_mmu_enabled();
     MoMi_Kernel::Arch::install_vectors();   // VBAR -> high VA before TTBR0 goes away
 
-    // Move the UART into the vmalloc window so it survives losing TTBR0.
-    const u64 uart_va = kvmm.valloc(UART::UART0_PA, PAGE_SIZE,
-                                    {Mairs::Dev_nGnRE, Access::KernelRW, Shareability::None,
-                                     true, true, true});
-    if (!uart_va) { early_put("uart remap failed\n"); halt(); }
-    UART::set_base(uart_va);
-
     // Identity map no longer needed: everything lives in TTBR1 now.
     disable_ttbr0();
     if (g_id_root != PA_INVALID) { pfree(g_id_root); g_id_root = PA_INVALID; }
 
-    early_put("high\n");
-    early_put("sp ");  u64 sp; asm volatile("mov %0, sp" : "=r"(sp));
-    early_hex_put(sp); early_putc('\n');
-    early_put("free pages "); early_hex_put(free_pages()); early_putc('\n');
-
     // Smoke test: buddy allocator + VMM, all through TTBR1.
     const u64 pg = palloc(0);
-    if (pg == PA_INVALID) { early_put("palloc failed\n"); halt(); }
+    if (pg == PA_INVALID) { halt(); }
     auto* direct = static_cast<volatile u64*>(phys_to_virt(pg));
     *direct = 0x4D6F4D69ull;                           // via direct map
 
     const u64 va = kvmm.valloc(pg, PAGE_SIZE, {});     // second alias in vmalloc
-    if (!va) { early_put("valloc failed\n"); halt(); }
-    early_put("valloc "); early_hex_put(va);
-    early_put(" -> ");    early_hex_put(*reinterpret_cast<volatile u64*>(va)); early_putc('\n');
+    if (!va) { halt(); }
 
     kvmm.vfree(va);
     const u64 va2 = kvmm.valloc(pg, PAGE_SIZE, {});    // freed VA gets reused
-    early_put("reuse: "); early_put(va2 == va ? "ok\n" : "FAILED\n");
     kvmm.vfree(va2);
     kvmm.vfree(KDIRECT_MAP_BASE);                      // must be ignored
-    early_put("direct map still there: "); early_hex_put(*direct); early_putc('\n');
     pfree(pg);
-    early_put("free pages "); early_hex_put(free_pages()); early_putc('\n');
 
     using namespace MoMi_Kernel;
 
-    if (!Memory::kmalloc_init())    early_put("kmalloc_init FAILED\n");
-    if (!FS_Init())                 early_put("FS_Init FAILED\n");
-
-
-    kprint(" --- Early init done ---\n");
+    if (!Memory::kmalloc_init())    halt();
+    if (!FS_Init())                 halt();
 
     Node* root = FS_Root();
 
-    if (!KVFS_Init(root)) kprint("KVFS_Init Failed");
+    if (!KVFS_Init(root)) halt();
 
-    if (dtb_to_vfs(phys_to_virt(g_dtb_pa)) != OK) kprint("dtb_to_vfs FAILED\n");
+    if (dtb_to_vfs(phys_to_virt(g_dtb_pa)) != OK) halt();
 
     Driver::PL011::init_D_high();
+    Driver::NS16550::init_D_high();
 
     Node* sys = get_sys_node();
     Node* v = nullptr;

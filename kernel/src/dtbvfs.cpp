@@ -223,4 +223,19 @@ bool dtb_find(const char* compatible, DtbDevice* out) {
     return found;
 }
 
+bool dtb_has(const char* name, usize len, const char* compatible) {
+    Node* sys = get_sys_node();
+    Node* dtb = nullptr;
+    if (!sys || sys->ops->lookup(sys, "dtb", 3, NodeType::Dir, &dtb) != OK) return false;
+
+    Node* dev = nullptr;
+    bool found = false;
+    if (dtb->ops->lookup(dtb, name, len, NodeType::Dir, &dev) == OK) {
+        found = prop_has(dev, "compatible", compatible);
+        dev->ops->release(dev);
+    }
+    dtb->ops->release(dtb);
+    return found;
+}
+
 MOMI_NAMESPACE_END

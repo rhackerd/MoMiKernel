@@ -13,6 +13,12 @@
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/ns16550.cpp -o build/src/devices/ns16550.o",
+    "file": "kernel/src/devices/ns16550.cpp",
+    "output": "build/src/devices/ns16550.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
     "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/pl011.cpp -o build/src/devices/pl011.o",
     "file": "kernel/src/devices/pl011.cpp",
     "output": "build/src/devices/pl011.o"

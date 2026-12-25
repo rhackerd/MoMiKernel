@@ -173,12 +173,13 @@ namespace Memory {
         }
     }
 
-    u64 palloc(u32 order) {
+    u64 palloc(u32 order, u64 limit_pa) {
         if (order >= MAX_ORDER) return PA_INVALID;
 
         Guard g;
-        for (u32 i = 0; i < g_nzones; ++i) {
+        for (u32 i = 0; i < g_nzones; ++i) { 
             Zone& z = g_zones[i];
+            if ((zone_end(z) << PAGE_SHIFT) > limit_pa) continue;
 
             u32 o = order;
             while (o < MAX_ORDER && z.head[o] == NIL) ++o;
