@@ -12,7 +12,40 @@
 .global _start
 
 _start:
+    b       .Lentry
+    .long   0
+    .quad   0
+    .quad   KIMAGE_MEM_SIZE
+    .quad   0xA
+    .quad   0, 0, 0
+    .ascii  "ARM\x64"
+    .long   0
+
+.balign 8
+.Lload_base: .quad KIMAGE_LOAD_BASE
+.Lfile_size: .quad KIMAGE_FILE_SIZE
+
+.Lentry:
     mov     x20, x0 // DTB
+
+    adr     x1, _start
+    ldr     x2, .Lload_base
+    cmp     x1, x2
+    b.eq    .Lin_place
+    ldr     x3, .Lfile_size
+    add     x3, x2, x3
+    mov     x4, x2
+.Lcopy:
+    ldp     x5, x6, [x1], #16
+    stp     x5, x6, [x4], #16
+    cmp     x4, x3
+    b.lo    .Lcopy
+    dsb     sy
+    ic      iallu
+    dsb     sy
+    isb
+    br      x2
+.Lin_place:
 
     // drop from EL2 to EL1
     mrs     x0, CurrentEL
@@ -107,7 +140,7 @@ _start:
     orr     w8, w8, w10
     lsl     w9, w6, w2
     orr     w8, w8, w9
-    dc      isw, x8
+    dc      cisw, x8
     subs    w7, w7, #1
     b.ge    3b
     subs    w6, w6, #1

@@ -14,7 +14,7 @@ void Driver::NS16550::_putc(char c) {
 }
 
 int Driver::NS16550::_getc() {
-    if (!(uart_reg(UART_LSR) & LSR_TX)) return -1;
+    if (!(uart_reg(UART_LSR) & LSR_RX)) return -1;
     return static_cast<int>(uart_reg(UART_DATA) & 0xFF);
 }
 

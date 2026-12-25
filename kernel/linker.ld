@@ -4,7 +4,7 @@
 ENTRY(_start)
 
 KIMAGE_BASE = 0xFFFFFFF000000000;
-LOAD_BASE   = 0x200000;
+LOAD_BASE   = 0x400000;
 STACK_SIZE  = 0x4000;
 NUM_CORES   = 4;
 
@@ -56,6 +56,10 @@ SECTIONS
     . = ALIGN(4K);
 
     __kernel_end = .;
+
+    KIMAGE_LOAD_BASE = LOAD_BASE;
+    KIMAGE_FILE_SIZE = __bss_start - __kernel_start;
+    KIMAGE_MEM_SIZE  = __kernel_end - __kernel_start;
 
     /DISCARD/ : {
         *(.comment)
