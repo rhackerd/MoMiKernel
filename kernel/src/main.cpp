@@ -6,8 +6,10 @@
 #include "config.hpp"
 #include "devices/ns16550.hpp"
 #include "devices/pl011.hpp"
+#include "drivers/opi5+/watchdog.hpp"
 #include "drivers/rpi4b/fb/fb.hpp"
 #include "dtbvfs.hpp"
+#include "irq.hpp"
 #include "klog.hpp"
 #include "kvfs.hpp"
 #include "mm/allocator.hpp"
@@ -19,8 +21,9 @@
 #include "mm/mem.hpp"
 #include "mm/mmu.hpp"
 #include "exceptions.hpp"
+#include "uart_shell.hpp"
 #include "vfs.hpp"
-
+#include "devices/gicv3.hpp"
 
 
 volatile u64 spin_address = 0;
@@ -144,7 +147,7 @@ extern "C" void kmain(u64 dtb_pa) {
 
     const void*dtb = reinterpret_cast<const void*>(dtb_pa);
     if (MoMi_Kernel::Util::fdt_scan_memory(dtb, &g_mem_info) != MoMi_Kernel::Util::FDT_OK) {
-        early_put("Error while detecting ram zones\n");
+        early_put("Error while detecting ram zones\n\r");
         halt();
     }
 
@@ -156,9 +159,9 @@ extern "C" void kmain(u64 dtb_pa) {
 
     for (u32 i = 0; i < g_mem_info.mem_count; ++i) {
         early_put("mem ");   early_hex_put(g_mem_info.mem[i].base);
-        early_put(" size "); early_hex_put(g_mem_info.mem[i].size); early_putc('\n');
+        early_put(" size "); early_hex_put(g_mem_info.mem[i].size); early_putc('\n\r');
         if (!MoMi_Kernel::Memory::init_zone(g_mem_info.mem[i].base, g_mem_info.mem[i].size, g_rsv, g_nrsv))
-            early_put("  zone skipped (empty, too many zones, or no room for metadata)\n");
+            early_put("  zone skipped (empty, too many zones, or no room for metadata)\n\r");
     }
 
     for (u32 i = 0; i < g_mem_info.mem_count; ++i) release_gaps(g_mem_info.mem[i].base, g_mem_info.mem[i].size);
@@ -167,7 +170,7 @@ extern "C" void kmain(u64 dtb_pa) {
         u64 pa, sz;
         if (!MoMi_Kernel::Memory::metadata_extent(z, &pa, &sz)) break;
         early_put("meta ");  early_hex_put(pa);
-        early_put(" size "); early_hex_put(sz); early_putc('\n');
+        early_put(" size "); early_hex_put(sz); early_putc('\n\r');
     }
 
 
@@ -183,53 +186,53 @@ extern "C" void kmain(u64 dtb_pa) {
     const u64 data_pa   = (u64)__data_start;
 
 
-    if (!kvmm.init()) { early_put("vmm init failed\n"); halt(); }
+    if (!kvmm.init()) { early_put("vmm init failed\n\r"); halt(); }
 
 
         // .text + .boot = 
     if (!kvmm.map_range(text_pa + KERNEL_IMAGE_BASE, text_pa,
                         __text_end - __text_start,
                         {Mairs::Norm, Access::KernelRO, Shareability::Inner,
-                            true, false, true})) { early_put("map text failed\n"); halt(); }
+                            true, false, true})) { early_put("map text failed\n\r"); halt(); }
 
         // .rodata — read-only, no execute
     if (!kvmm.map_range(rodata_pa + KERNEL_IMAGE_BASE, rodata_pa,
                     __rodata_end - __rodata_start,
                     {Mairs::Norm, Access::KernelRO, Shareability::Inner,
-                        true, true, true}))  { early_put("map rodata failed\n"); halt(); }
+                        true, true, true}))  { early_put("map rodata failed\n\r"); halt(); }
 
         // .data + .bss + .stack — read-write, no execute
     if (!kvmm.map_range(data_pa + KERNEL_IMAGE_BASE, data_pa,
                     __kernel_end - __data_start,
                     {Mairs::Norm, Access::KernelRW, Shareability::Inner,
-                        true, true, true}))  { early_put("map data failed\n"); halt(); }
+                        true, true, true}))  { early_put("map data failed\n\r"); halt(); }
     
     
 
     const u64 id_root = build_identity(text_pa);
-    if (!id_root) {early_put("Identity map failed\n"); halt(); }
+    if (!id_root) {early_put("Identity map failed\n\r"); halt(); }
     g_id_root = id_root;
 
-    early_put("jumping\n");
+    early_put("jumping\n\r");
 
     dsb_ish();
     
-    early_put("ttbr0  "); early_hex_put(id_root);     early_putc('\n');
-    early_put("ttbr1  "); early_hex_put(kvmm.root());  early_putc('\n');
-    early_put("target "); early_hex_put((u64)&kmain_high + KERNEL_IMAGE_BASE);      early_putc('\n');
-    early_put("kimage "); early_hex_put(KERNEL_IMAGE_BASE); early_putc('\n');
+    early_put("ttbr0  "); early_hex_put(id_root);     early_putc('\n\r');
+    early_put("ttbr1  "); early_hex_put(kvmm.root());  early_putc('\n\r');
+    early_put("target "); early_hex_put((u64)&kmain_high + KERNEL_IMAGE_BASE);      early_putc('\n\r');
+    early_put("kimage "); early_hex_put(KERNEL_IMAGE_BASE); early_putc('\n\r');
 
     for (u32 i = 0; i < g_mem_info.mem_count; ++i) {
     const u64 base = g_mem_info.mem[i].base;
-    if (base >= KDIRECT_MAP_SIZE) { early_put("RAM above direct map, skipped\n"); continue; }
+    if (base >= KDIRECT_MAP_SIZE) { early_put("RAM above direct map, skipped\n\r"); continue; }
     u64 size = g_mem_info.mem[i].size;
     if (size > KDIRECT_MAP_SIZE - base) {   // would run into the vmalloc window
-        early_put("RAM clipped to direct map\n");
+        early_put("RAM clipped to direct map\n\r");
         size = KDIRECT_MAP_SIZE - base;
     }
     if (!kvmm.map_range(KDIRECT_MAP_BASE + base, base, size,
                         {Mairs::Norm, Access::KernelRW, Shareability::Inner,
-                            true, true, true})) { early_put("direct map failed\n"); halt(); }
+                            true, true, true})) { early_put("direct map failed\n\r"); halt(); }
     }
 
     mmu_enable_and_jump(id_root, kvmm.root(),
@@ -240,14 +243,14 @@ extern "C" void kmain(u64 dtb_pa) {
 using namespace MoMi_Kernel;
 
 static void ls(Node* dir) {
-    if (!dir || !dir->ops || !dir->ops->readdir) { early_put("ls: no readdir\n"); return; }
+    if (!dir || !dir->ops || !dir->ops->readdir) { early_put("ls: no readdir\n\r"); return; }
 
     u64 cookie = 0;
     DirEntry de;
     while (dir->ops->readdir(dir, &cookie, &de) == OK) {
         kprint(de.type == NodeType::Dir ? "  d " : "  f ");
         kprint(de.name);
-        kprint("\n");
+        kprint("\n\r");
     }
 }
 
@@ -258,8 +261,8 @@ static void tree(Node* dir, u32 depth = 0) {
         for (u32 i = 0; i < depth; i++) kprint("  ");
         kprint(de.name);
 
-        if (de.type != NodeType::Dir) { kprint("\n"); continue; }
-        kprint("/\n");
+        if (de.type != NodeType::Dir) { kprint("\n\r"); continue; }
+        kprint("/\n\r");
 
         Node* child = nullptr;
         if (dir->ops->lookup(dir, de.name, de.nameLen, NodeType::Dir, &child) != OK) continue;
@@ -267,6 +270,16 @@ static void tree(Node* dir, u32 depth = 0) {
         child->ops->release(child);
     }
 }
+
+    volatile u64 ticks = 0;
+
+void timer_arm() {
+    u64 hz;
+    asm volatile("mrs %0, cntfrq_el0" : "=r"(hz));
+    asm volatile("msr cntv_tval_el0, %0\n\tisb" :: "r"(hz));
+}
+
+void on_timer(u64) { ticks = ticks + 1; timer_arm(); kprint("Hello\n\r"); }
 
 extern "C" [[noreturn]] void kmain_high() {
     using namespace MoMi_Kernel::Memory;
@@ -315,7 +328,7 @@ extern "C" [[noreturn]] void kmain_high() {
     Node* v = nullptr;
     int r = sys->ops->lookup(sys, "version", 7, NodeType::File, &v);
     if (r != OK) {
-        kprint("lookup version FAILED\n");
+        kprint("lookup version FAILED\n\r");
     } else {
         char buf[5];
         u64 off = 0;
@@ -330,22 +343,44 @@ extern "C" [[noreturn]] void kmain_high() {
         v->ops->release(v);
     }
 
+    kprint(Driver::OPI5P::init_watchdog() ? "watchdog: ok\n\r" : "watchdog: not found\n\r");
+
     SI_Init();
 
     if (!Driver::RPI4B::FB::Init()) {
-        kprint("FB: "); kprint(Driver::RPI4B::FB::Last_Error()); kprint("\n");
+        kprint("FB: "); kprint(Driver::RPI4B::FB::Last_Error()); kprint("\n\r");
     }
 
-    kprint("/sys/dev:\n"); ls(get_dev_node());
-    kprint("/sys:\n");     ls(get_sys_node());
+    kprint("/sys/dev:\n\r"); ls(get_dev_node());
+    kprint("/sys:\n\r");     ls(get_sys_node());
 
     SI_Entry* s = SI_Get(0);
     if (!s) {
-        kprint("no screen\n");
+        kprint("no screen\n\r");
     } else {
         TR_DrawText(s, 0, 0, "Welcome in NovaOS", TR_WHITE, TR_BLACK, 0);
     }
 
+    Driver::GICV3::init_D_high();
+
+    if (g_irq) {
+        g_irq->enable(27, on_timer);
+        timer_arm();
+        asm volatile("msr cntv_ctl_el0, %0\n\tisb" :: "r"(1ul));
+        asm volatile("msr daifclr, #2");
+    }
+
+    bool restart = 0;
+    char ch;
+    kprint("\n\r>");
+    while (true) {
+        int c = Driver::NS16550::_getc();
+        if (c >= 0) {
+            ch = static_cast<char>(c);
+            shell_step(ch);
+        }
+        Driver::OPI5P::update_watchdog();
+    }
 
     for (;;) asm volatile("wfe");
 }

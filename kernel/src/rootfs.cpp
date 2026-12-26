@@ -167,5 +167,30 @@ bool FS_Init() {
     return true;
 };
 
+int FS_Path(Node* n, char* out, usize cap) {
+    if (!n || !out || cap < 2) return E_INVAL;
+    RootEntry* e = entry_of(n);
+
+    if (!e->parent) { out[0] = '/'; out[1] = 0; return OK; }
+
+    usize total = 0;
+    for (RootEntry* p = e; p->parent; p = p->parent) total += p->len + 1;
+    if (total + 1 > cap) return E_NOSPC;
+
+    usize pos = total;
+    out[pos] = 0;
+    for (RootEntry* p = e; p->parent; p = p->parent) {
+        pos -= p->len;
+        for (usize i = 0; i < p->len; i++) out[pos + i] = p->name[i];
+        out[--pos] = '/';
+    }
+    return OK;
+}
+
+
+Node* FS_Parent(Node* n) {
+    RootEntry* p = entry_of(n)->parent;
+    return p ? &p->node : n;
+}
 
 MOMI_NAMESPACE_END

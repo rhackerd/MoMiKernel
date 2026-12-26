@@ -3,6 +3,7 @@
 
 #include "exceptions.hpp"
 #include "devices/pl011.hpp"
+#include "irq.hpp"
 
 extern "C" char exception_vectors[];
 
@@ -78,6 +79,11 @@ namespace Arch {
 MOMI_NAMESPACE_END
 
 // Called from vectors.S. Nothing is handled yet, so every exception is fatal.
-extern "C" void exception_dispatch(u64 /*kind*/, MoMi_Kernel::Arch::TrapFrame* f) {
+extern "C" void exception_dispatch(u64 kind, MoMi_Kernel::Arch::TrapFrame* f) {
+    if (kind == 5 && MoMi_Kernel::g_irq) {
+        MoMi_Kernel::g_irq->handle();
+        return;
+    }
+
     MoMi_Kernel::Arch::panic_frame(f);
 }

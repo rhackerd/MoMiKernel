@@ -57,6 +57,16 @@ _start:
     mov     x0, #(1 << 31)              // HCR_EL2.RW: EL1 is AArch64, nothing trapped
     msr     hcr_el2, x0
 
+    mrs     x0, id_aa64pfr0_el1
+    ubfx    x0, x0, #24, #4
+    cbz     x0, 1f
+    mrs     x0, S3_4_C12_C9_5
+    orr     x0, x0, #1
+    orr     x0, x0, #8
+    msr     S3_4_C12_C9_5, x0
+    isb
+1:
+
     mov     x0, #3                      // CNTHCTL_EL2.EL1PCTEN|EL1PCEN: EL1 timer access
     msr     cnthctl_el2, x0
     msr     cntvoff_el2, xzr
