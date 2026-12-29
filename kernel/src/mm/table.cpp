@@ -5,6 +5,7 @@
 #include "config.hpp"
 #include "mm/allocator.hpp"
 #include "mm/mem.hpp"
+#include "spinlock.hpp"
 #include "mm/table.hpp"
 MOMI_NAMESPACE_BEGIN
 
@@ -65,6 +66,7 @@ namespace Memory {
     }
 
     u64 VMM::translate(uint64_t va) {
+        LockGuard g(m_lock);
         Table t = l1;
         for (u8 lvl = START_LEVEL; lvl <= 3; ++lvl) {
             const u64 r = t.load(va_index(va, lvl)).raw();
@@ -180,7 +182,7 @@ namespace Memory {
         prune(va, tabs, lvl);
     }
 
-    bool VMM::map_range(u64 va, u64 pa, u64 size, const PageAttrs& a) {
+    bool VMM::map_locked(u64 va, u64 pa, u64 size, const PageAttrs& a) {
         const u64 end = va + size;
         u64 v = va, p = pa;
 
@@ -200,7 +202,7 @@ namespace Memory {
         }
 
         if (v < end) {
-            if (v > va) unmap_range(va, v - va);
+            if (v > va) unmap_locked(va, v - va);
             // tables created for the failing step may be empty now
             Table tabs[4];
             const u8 lvl = descend(v, tabs);
@@ -214,7 +216,7 @@ namespace Memory {
         return true;
     }
 
-    void VMM::unmap_range(u64 va, u64 size) {
+    void VMM::unmap_locked(u64 va, u64 size) {
         const u64 end = va + size;
         u64 v = va;
 
@@ -296,6 +298,7 @@ namespace Memory {
     }
 
     u64 VMM::valloc(u64 pa, u64 size, const PageAttrs& a) {
+        LockGuard g(m_lock);
         if (!attrs_ok(a) || (pa & (PAGE_4K - 1))) return 0;
 
         size = align_up(size, PAGE_4K);
@@ -308,7 +311,7 @@ namespace Memory {
         const u64 va = va_reserve(size, align);
         if (!va) return 0;
 
-        if (!map_range(va, pa, size, a)) {
+        if (!map_locked(va, pa, size, a)) {
             va_release(va, size);
             return 0;
         }
@@ -316,6 +319,7 @@ namespace Memory {
     }
 
     void VMM::vfree(u64 va) {
+        LockGuard g(m_lock);
         // only valloc() mappings: main_page is also set on the direct map
         // and the kernel image, which must never be torn down from here
         if (va < VMALLOC_BASE || va >= VMALLOC_END) return;

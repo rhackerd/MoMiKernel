@@ -4,6 +4,7 @@
 #include "rootfs.hpp"
 #include "config.hpp"
 #include "mm/slab_typed.hpp"
+#include "spinlock.hpp"
 #include "types.hpp"
 #include <vfs.hpp>
 
@@ -29,6 +30,7 @@ usize       g_count = 0;
 u32         g_next_ino = 2;
 Mount       g_rootMount;
 char        g_rootPath[] = "/";
+SpinLock g_fs_lock;
 
 inline RootEntry* entry_of(Node*n) { return static_cast<RootEntry*>(n->priv); }
 
@@ -59,6 +61,7 @@ void link_child(RootEntry* parent, RootEntry* e) {
 }
 
 int dir_lookup(Node* dir, const char* name, usize len, NodeType type, Node** out) {
+    LockGuard g(g_fs_lock);
     if (!dir || !out) return E_INVAL;
     RootEntry* c = find_child(entry_of(dir), name, len);
     if (!c) return E_NOENT;
@@ -69,6 +72,7 @@ int dir_lookup(Node* dir, const char* name, usize len, NodeType type, Node** out
 }
 
 int dir_create(Node* dir, const char* name, usize len, NodeType type, Node** out) {
+    LockGuard g(g_fs_lock);
     if (!dir) return E_INVAL;
     if (type != NodeType::Dir) return E_INVAL;
     if (len == 0 || len >= sizeof(RootEntry::name)) return E_INVAL;
@@ -100,6 +104,7 @@ int dir_create(Node* dir, const char* name, usize len, NodeType type, Node** out
 }
 
 int dir_readdir(Node* dir, u64* cookie, DirEntry* out) {
+    LockGuard g(g_fs_lock);
     if (!dir || !cookie || !out) return E_INVAL;
     RootEntry* c = child_at(entry_of(dir), *cookie);
     if (!c) return END_DIR;
@@ -112,6 +117,7 @@ int dir_readdir(Node* dir, u64* cookie, DirEntry* out) {
 }
 
 void dir_release(Node*n) {
+    LockGuard g(g_fs_lock);
     if (n && n->refs) n->refs--;
 }
 
@@ -129,11 +135,15 @@ NodeOps g_rootOps = {
 
 }
 
-void FS_Release(Node*n) { if (n && n->refs) n->refs--; }
+void FS_Release(Node*n) {
+    LockGuard g(g_fs_lock);
+    if (n && n->refs) n->refs--;
+}
 
 void* FS_Data(Node* n) { return n ? entry_of(n)->data : nullptr; }
 
 int FS_AddFile(Node* dir, const char* name, usize len, NodeOps* ops, void* data, Node** out) {
+    LockGuard g(g_fs_lock);
     if (!dir || !ops || len == 0 || len>= sizeof(RootEntry::name)) return E_INVAL;
     RootEntry* parent = entry_of(dir);
     if (find_child(parent, name, len)) return E_EXIST;

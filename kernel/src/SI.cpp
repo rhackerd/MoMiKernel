@@ -4,6 +4,7 @@
 #include "SI.hpp"
 #include "config.hpp"
 #include "mm/slab_typed.hpp"
+#include "spinlock.hpp"
 #include "types.hpp"
 #include "vfs.hpp"
 #include "kvfs.hpp"
@@ -16,6 +17,8 @@ namespace {
     bool        g_ready     = false;
     SI_Entry*   g_head      = nullptr;
     u32         g_nextId    = 0;
+
+    SpinLock g_si_lock;
 
     SI_Ops      g_defaultOps;
 
@@ -80,6 +83,7 @@ void SI_Free(SI_Entry *si) {
 }
 
 int SI_Add(SI_Entry *si) {
+    LockGuard g(g_si_lock);
     if (!si)            return E_INVAL;
     if (!validate(si))  return E_INVAL;
 
@@ -116,6 +120,7 @@ int SI_Remove(SI_Entry* si) {
 }
 
 SI_Entry* SI_Get(u32 id) {
+    LockGuard g(g_si_lock);
     for (SI_Entry* e = g_head; e; e = e->next) {
         if (e->info.screenId == id) return e;
     }
@@ -123,6 +128,7 @@ SI_Entry* SI_Get(u32 id) {
 }
 
 u32 SI_Count() {
+    LockGuard g(g_si_lock);
     u32 n = 0;
     for (SI_Entry* e = g_head; e; e = e->next) n++;
     return n;

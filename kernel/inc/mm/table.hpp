@@ -6,6 +6,7 @@
 #include "config.hpp"
 #include "mm/allocator.hpp"
 #include "mm/mem.hpp"
+#include "spinlock.hpp"
 #include "types.hpp"
 #include "mm/mmu.hpp"
 MOMI_NAMESPACE_BEGIN
@@ -122,8 +123,16 @@ namespace Memory {
 
         public:
             bool table_for(u64 va, u8 level, bool create, Table& out);
-            bool map_range(u64 va, u64 pa, u64 size, const PageAttrs& a);
-            void unmap_range(u64 va, u64 size);
+            bool map_locked(u64 va, u64 pa, u64 size, const PageAttrs& a);
+            void unmap_locked(u64 va, u64 size);
+            bool map_range(uint64_t va, uint64_t pa, uint64_t size, const PageAttrs &a) {
+                LockGuard g(m_lock);
+                return map_locked(va, pa, size, a);
+            }
+            void unmap_range(uint64_t va, uint64_t size) {
+                LockGuard g(m_lock);
+                unmap_locked(va, size);
+            }
             u64 va_reserve(u64 size, u64 align);
             void va_release(u64 va, u64 size);
             u64 root() const { return l1.phys(); }
@@ -145,7 +154,7 @@ namespace Memory {
             u64 m_va_next = VMALLOC_BASE;
             VaHole m_holes[MAX_VA_HOLES] = {};
             u32 m_nholes = 0;
-
+            SpinLock m_lock;
     };
 
     // The kernel's TTBR1 address space. Usable from anywhere.

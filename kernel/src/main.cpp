@@ -283,7 +283,6 @@ void timer_arm() {
 void on_timer(u64) { 
     ticks = ticks + 1; timer_arm();
     Driver::OPI5P::update_watchdog();
-    kprint(".");
     if (Driver::NS16550::_getc() == 'r') Driver::OPI5P::reboot(); 
 }
 
