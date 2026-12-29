@@ -17,6 +17,7 @@
 #include "mm/table.hpp"
 #include "mmfinder.hpp"
 #include "rootfs.hpp"
+#include "scheduler.hpp"
 #include "types.hpp"
 #include "mm/mem.hpp"
 #include "mm/mmu.hpp"
@@ -279,7 +280,17 @@ void timer_arm() {
     asm volatile("msr cntv_tval_el0, %0\n\tisb" :: "r"(hz));
 }
 
-void on_timer(u64) { ticks = ticks + 1; timer_arm(); kprint("Hello\n\r"); }
+void on_timer(u64) { 
+    ticks = ticks + 1; timer_arm();
+    Driver::OPI5P::update_watchdog();
+    kprint(".");
+    if (Driver::NS16550::_getc() == 'r') Driver::OPI5P::reboot(); 
+}
+
+extern "C" const char test_program_start[];
+extern "C" const char test_program_end[];
+
+static Process g_first; 
 
 extern "C" [[noreturn]] void kmain_high() {
     using namespace MoMi_Kernel::Memory;
@@ -369,6 +380,31 @@ extern "C" [[noreturn]] void kmain_high() {
         asm volatile("msr cntv_ctl_el0, %0\n\tisb" :: "r"(1ul));
         asm volatile("msr daifclr, #2");
     }
+
+    // Test program
+    ProgramImage img{
+        test_program_start,
+        static_cast<u64>(test_program_end - test_program_start)
+    };
+
+    init_scheduler(img);
+
+    if (create_process(img, g_first) != OK) {
+        kprint("process: failed\n\r");
+    }else {
+        kprint("process: ok\n\r");
+    }
+
+    const u64 pa = g_first.pvmm->translate(0x400000);
+    if (pa == Memory::PA_INVALID) {
+        kprint("code: not mapped\n\r");
+    } else {
+        const u32 got  = *static_cast<const u32*>(phys_to_virt(pa));
+        const u32 want = *reinterpret_cast<const u32*>(test_program_start);
+        kprint(got == want ? "code: ok\n\r" : "code: wrong\n\r");
+    }
+
+    enter_process(g_first);
 
     bool restart = 0;
     char ch;

@@ -75,8 +75,8 @@ namespace Memory {
             return h;
         }
 
-        constexpr u32 K_CLASSES = 7;
-        constexpr u32 K_SIZES[K_CLASSES] = {16, 32, 64, 128, 256, 512, 1024};
+        constexpr u32 K_CLASSES = 9;
+        constexpr u32 K_SIZES[K_CLASSES] = {16, 32, 64, 128, 256, 512, 1024, 1344, 2016};
         Cache g_kcache[K_CLASSES];
     };
 
@@ -146,10 +146,20 @@ namespace Memory {
         for (u32 i = 0; i < K_CLASSES; ++i) {
             if (size <= K_SIZES[i]) return cache_alloc(g_kcache[i]);
         }
-        return nullptr;
+        u32 order = 0;
+        while (order < MAX_ORDER && (PAGE_SIZE << order) < size) ++order;
+        const u64 pa = palloc(order);
+        if (pa == PA_INVALID) return nullptr;
+        void* p = phys_to_virt(pa);
+        memset(p, 0, PAGE_SIZE << order);
+        return p;
     }
 
-    void kfree(void* p) { cache_free(p); }
+    void kfree(void* p) {
+        if (!p) return;
+        if ((reinterpret_cast<u64>(p) & (PAGE_SIZE - 1)) == 0) pfree(virt_to_phys(p));
+        else cache_free(p);
+    }
 };
 
 MOMI_NAMESPACE_END

@@ -64,6 +64,20 @@ namespace Memory {
         return Entry(nullptr);
     }
 
+    u64 VMM::translate(uint64_t va) {
+        Table t = l1;
+        for (u8 lvl = START_LEVEL; lvl <= 3; ++lvl) {
+            const u64 r = t.load(va_index(va, lvl)).raw();
+            if (!(r & 1)) return PA_INVALID;
+            if (!is_table(r, lvl)) {
+                const u64 mask = level_size(lvl) - 1;
+                return (r & OA_MASK & ~mask) | (va & mask);
+            }
+            t = Table::from_phys(r & OA_MASK);
+        }
+        return PA_INVALID;
+    }
+ 
     constexpr bool attrs_ok(const PageAttrs& a) {
         const bool writable = a.access == Access::KernelRW || a.access == Access::UserRW;
         const bool device   = a.attr == Mairs::Dev_nGnRnE || a.attr == Mairs::Dev_nGnRE;

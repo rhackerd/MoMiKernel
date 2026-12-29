@@ -99,7 +99,10 @@ namespace Driver::GICV3 {
         u32 d = (gicd(0xFFE8) >> 4) & 0xF;
         u32 r = (gicr(0xFFE8) >> 4) & 0xF;
         if (d == 3 && r == 3) kprint("gicv3: ok\n\r");
-        else { kprint("gicv3: wrong version\n\r"); }
+        else { 
+            kprint("gicv3: wrong version\n\r");
+            return false;
+        }
 
         g_irq = &chip;
 

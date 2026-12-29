@@ -235,7 +235,7 @@ namespace {
 }
 
 int TR_Init_Vfs(SI_Entry *SI) {
-
+    return OK;
 }
 
 MOMI_NAMESPACE_END

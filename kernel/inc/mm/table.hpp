@@ -114,6 +114,7 @@ namespace Memory {
             void shutdown();
 
             Entry walk(u64 va);
+            u64 translate(u64 va);
 
             u64 valloc(u64 pa, u64 size_order, const PageAttrs& a); // returns VA
             void vfree(u64 va);

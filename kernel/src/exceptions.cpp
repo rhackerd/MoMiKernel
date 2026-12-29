@@ -4,6 +4,8 @@
 #include "exceptions.hpp"
 #include "devices/pl011.hpp"
 #include "irq.hpp"
+#include "klog.hpp"
+#include "syscall.hpp"
 
 extern "C" char exception_vectors[];
 
@@ -80,8 +82,13 @@ MOMI_NAMESPACE_END
 
 // Called from vectors.S. Nothing is handled yet, so every exception is fatal.
 extern "C" void exception_dispatch(u64 kind, MoMi_Kernel::Arch::TrapFrame* f) {
-    if (kind == 5 && MoMi_Kernel::g_irq) {
+    if ((kind == 5 || kind == 9) && MoMi_Kernel::g_irq) {
         MoMi_Kernel::g_irq->handle();
+        return;
+    }
+
+    if (kind == 8 && ((f->esr >> 26) & 0x3F) == 0x15) {
+        MoMi_Kernel::syscall(f);
         return;
     }
 
