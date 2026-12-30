@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <sstream>
 #include <cstdlib>
+#include <algorithm>
 
 namespace fs = std::filesystem;
 
@@ -32,6 +33,11 @@ namespace fs = std::filesystem;
 #define QEMUFLAGS "-M raspi4b -serial stdio -smp 4 -m 2G -dtb ./bcm2711-rpi-4-b.dtb"
 
 #define COMPDB_FILE    "compile_commands.json"
+
+// Userspace
+#define USER_CFLAGS "-target aarch64-none-elf -std=gnu17 -O2 -ffreestanding " \
+                    "-mgeneral-regs-only -mstrict-align -Wall -Wextra"
+#define USER_SRC "user/"
 
 enum class Stage {
     Search  = 0,
@@ -220,6 +226,26 @@ Build build(const Search& s, const fs::path& src_root) {
     return result;
 }
 
+void build_user() {
+    const std::string out = BUILD_FOLDER "user/";
+    fs::create_directories(out);
+
+    const std::string cmds[] = {
+        "clang " USER_CFLAGS " -c user/crt0.S -o " + out + "crt0.o",
+        "clang " USER_CFLAGS " -c user/hello.c -o " + out + "hello.o",
+        LD " -T user/user.ld -nostdlib -o " + out + "hello.elf " + out + "crt0.o " + out + "hello.o",
+        OBJCOPY " -O binary " + out + "hello.elf " + out + "hello.bin",
+    };
+    for (const auto& cmd : cmds) {
+        if (run_cmd(cmd) != 0) {
+            std::cerr << "User program failed\n";
+            std::exit(1);
+        }
+    }
+
+    fs::remove(BUILD_FOLDER "src/test_program.o");
+}
+
 fs::path link(const Build& b) {
     fs::path elf = OUTPUT_ELF;
 
@@ -255,59 +281,73 @@ void run(const fs::path& img) {
     run_cmd(cmd.str());
 }
 
-void generate_compile_commands(const Search& s, const fs::path& src_root) {
+void generate_compile_commands(const Search& s) {
     const std::string dir = fs::current_path().string();
 
     std::ostringstream json;
     json << "[\n";
     bool first = true;
 
-    // Kernel sources: freestanding aarch64 flags
-    for (const auto& src : s.files) {
-        const fs::path obj = obj_path_for(src, src_root);
+    auto add = [&](const std::string& compiler, const fs::path& file) {
+        const fs::path obj = fs::path(BUILD_FOLDER) / (file.string() + ".o");
+        write_entry(json, first, dir,
+                    compiler + " -c " + file.string() + " -o " + obj.string(), file, obj);
+    };
 
-        std::ostringstream cmd;
-        cmd << CXX << " " << CXXFLAGS
-            << " -c " << src.string()
-            << " -o " << obj.string();
+    // Every file with one of these extensions, sorted so the output is always the same
+    auto files_in = [](const fs::path& folder, const std::vector<std::string>& exts) {
+        std::vector<fs::path> out;
+        if (!fs::exists(folder)) return out;
+        for (const auto& e : fs::recursive_directory_iterator(folder)) {
+            if (!e.is_regular_file()) continue;
+            for (const auto& ext : exts)
+                if (e.path().extension() == ext) out.push_back(e.path());
+        }
+        std::sort(out.begin(), out.end());
+        return out;
+    };
 
-        write_entry(json, first, dir, cmd.str(), src, obj);
-    }
+    // Kernel. Headers are listed too, otherwise clangd guesses their flags.
+    // Assembly is left out, clangd can't read it.
+    std::vector<fs::path> sources = s.files;
+    std::sort(sources.begin(), sources.end());
+    for (const auto& f : sources)
+        if (f.extension() == ".cpp") add(CXX " " CXXFLAGS, f);
+    for (const auto& f : files_in(KERNEL_SRC, {".hpp"}))
+        add(CXX " " CXXFLAGS " -x c++-header", f);
 
-    // The builder itself: normal hosted flags, not part of the kernel
-    if (fs::exists(BUILDER_SRC)) {
-        const fs::path obj = fs::path(BUILD_FOLDER) / "builder.o";
+    // User programs
+    for (const auto& f : files_in(USER_SRC, {".c"}))
+        add("clang " USER_CFLAGS, f);
+    for (const auto& f : files_in(USER_SRC, {".h"}))
+        add("clang " USER_CFLAGS " -x c-header", f);
 
-        std::ostringstream cmd;
-        cmd << CXX << " " << HOST_CXXFLAGS
-            << " -c " << BUILDER_SRC
-            << " -o " << obj.string();
-
-        write_entry(json, first, dir, cmd.str(), BUILDER_SRC, obj);
-    }
+    // The builder itself runs on the PC
+    if (fs::exists(BUILDER_SRC)) add(CXX " " HOST_CXXFLAGS, BUILDER_SRC);
 
     json << "\n]\n";
-
     const std::string content = json.str();
-    {
-        std::ifstream in(COMPDB_FILE);
-        if (in) {
-            std::string existing((std::istreambuf_iterator<char>(in)),
-                                  std::istreambuf_iterator<char>());
-            if (existing == content) {
-                std::cout << COMPDB_FILE << " is up to date\n";
-                return;
-            }
-        }
-    }
 
-    std::ofstream out(COMPDB_FILE, std::ios::trunc);
-    if (!out) {
-        std::cerr << "Failed to write " << COMPDB_FILE << '\n';
+    std::ifstream in(COMPDB_FILE);
+    const std::string existing((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (existing == content) {
+        std::cout << COMPDB_FILE << " is up to date\n";
         return;
     }
-    out << content;
-    std::cout << "Wrote " << COMPDB_FILE << " (" << s.files.size() << " entries)\n";
+
+    // Write to a second file and rename it, so clangd never reads a half-written one
+    const std::string tmp = COMPDB_FILE ".tmp";
+    {
+        std::ofstream out(tmp, std::ios::trunc);
+        out << content;
+        out.close();
+        if (!out) {
+            std::cerr << "Failed to write " << tmp << '\n';
+            return;
+        }
+    }
+    fs::rename(tmp, COMPDB_FILE);
+    std::cout << "Wrote " << COMPDB_FILE << '\n';
 }
 
 Stage parse_stage(const std::string& arg) {
@@ -332,9 +372,10 @@ int main(int argc, char** argv) {
     Search s = search();
     if (target == Stage::Search) return 0;
 
-    generate_compile_commands(s, KERNEL_SRC);
+    generate_compile_commands(s);
     if (target == Stage::Compdb) return 0;
 
+    build_user();
     Build b = build(s, KERNEL_SRC);
     if (target == Stage::Build) return 0;
 

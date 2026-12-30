@@ -1,182 +1,368 @@
 [
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/rootfs.cpp -o build/src/rootfs.o",
-    "file": "kernel/src/rootfs.cpp",
-    "output": "build/src/rootfs.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/test_program.S -o build/src/test_program.o",
-    "file": "kernel/src/test_program.S",
-    "output": "build/src/test_program.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/vfs.cpp -o build/src/vfs.o",
-    "file": "kernel/src/vfs.cpp",
-    "output": "build/src/vfs.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/gicv3.cpp -o build/src/devices/gicv3.o",
-    "file": "kernel/src/devices/gicv3.cpp",
-    "output": "build/src/devices/gicv3.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/ns16550.cpp -o build/src/devices/ns16550.o",
-    "file": "kernel/src/devices/ns16550.cpp",
-    "output": "build/src/devices/ns16550.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/pl011.cpp -o build/src/devices/pl011.o",
-    "file": "kernel/src/devices/pl011.cpp",
-    "output": "build/src/devices/pl011.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/font_data.cpp -o build/src/font_data.o",
-    "file": "kernel/src/font_data.cpp",
-    "output": "build/src/font_data.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/scheduler.cpp -o build/src/scheduler.o",
-    "file": "kernel/src/scheduler.cpp",
-    "output": "build/src/scheduler.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/kvfs.cpp -o build/src/kvfs.o",
-    "file": "kernel/src/kvfs.cpp",
-    "output": "build/src/kvfs.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/drivers/rpi4b/fb/fb.cpp -o build/src/drivers/rpi4b/fb/fb.o",
-    "file": "kernel/src/drivers/rpi4b/fb/fb.cpp",
-    "output": "build/src/drivers/rpi4b/fb/fb.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/drivers/opi5+/watchdog.cpp -o build/src/drivers/opi5+/watchdog.o",
-    "file": "kernel/src/drivers/opi5+/watchdog.cpp",
-    "output": "build/src/drivers/opi5+/watchdog.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/syscall.cpp -o build/src/syscall.o",
-    "file": "kernel/src/syscall.cpp",
-    "output": "build/src/syscall.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/dtbvfs.cpp -o build/src/dtbvfs.o",
-    "file": "kernel/src/dtbvfs.cpp",
-    "output": "build/src/dtbvfs.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/uart_shell.cpp -o build/src/uart_shell.o",
-    "file": "kernel/src/uart_shell.cpp",
-    "output": "build/src/uart_shell.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/irq.cpp -o build/src/irq.o",
-    "file": "kernel/src/irq.cpp",
-    "output": "build/src/irq.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/tr.cpp -o build/src/tr.o",
-    "file": "kernel/src/tr.cpp",
-    "output": "build/src/tr.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/table.cpp -o build/src/mm/table.o",
-    "file": "kernel/src/mm/table.cpp",
-    "output": "build/src/mm/table.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/slab.cpp -o build/src/mm/slab.o",
-    "file": "kernel/src/mm/slab.cpp",
-    "output": "build/src/mm/slab.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/allocator.cpp -o build/src/mm/allocator.o",
-    "file": "kernel/src/mm/allocator.cpp",
-    "output": "build/src/mm/allocator.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/mmu.cpp -o build/src/mm/mmu.o",
-    "file": "kernel/src/mm/mmu.cpp",
-    "output": "build/src/mm/mmu.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/klog.cpp -o build/src/klog.o",
-    "file": "kernel/src/klog.cpp",
-    "output": "build/src/klog.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/hmain.cpp -o build/src/hmain.o",
-    "file": "kernel/src/hmain.cpp",
-    "output": "build/src/hmain.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mem.cpp -o build/src/mem.o",
-    "file": "kernel/src/mem.cpp",
-    "output": "build/src/mem.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/app_info.cpp -o build/src/app_info.o",
-    "file": "kernel/src/app_info.cpp",
-    "output": "build/src/app_info.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/boot.S -o build/src/boot.o",
-    "file": "kernel/src/boot.S",
-    "output": "build/src/boot.o"
-  },
-  {
-    "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/SI.cpp -o build/src/SI.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/SI.cpp -o build/kernel/src/SI.cpp.o",
     "file": "kernel/src/SI.cpp",
-    "output": "build/src/SI.o"
+    "output": "build/kernel/src/SI.cpp.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/exceptions.cpp -o build/src/exceptions.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/app_info.cpp -o build/kernel/src/app_info.cpp.o",
+    "file": "kernel/src/app_info.cpp",
+    "output": "build/kernel/src/app_info.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/gicv3.cpp -o build/kernel/src/devices/gicv3.cpp.o",
+    "file": "kernel/src/devices/gicv3.cpp",
+    "output": "build/kernel/src/devices/gicv3.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/ns16550.cpp -o build/kernel/src/devices/ns16550.cpp.o",
+    "file": "kernel/src/devices/ns16550.cpp",
+    "output": "build/kernel/src/devices/ns16550.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/devices/pl011.cpp -o build/kernel/src/devices/pl011.cpp.o",
+    "file": "kernel/src/devices/pl011.cpp",
+    "output": "build/kernel/src/devices/pl011.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/drivers/opi5+/watchdog.cpp -o build/kernel/src/drivers/opi5+/watchdog.cpp.o",
+    "file": "kernel/src/drivers/opi5+/watchdog.cpp",
+    "output": "build/kernel/src/drivers/opi5+/watchdog.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/drivers/rpi4b/fb/fb.cpp -o build/kernel/src/drivers/rpi4b/fb/fb.cpp.o",
+    "file": "kernel/src/drivers/rpi4b/fb/fb.cpp",
+    "output": "build/kernel/src/drivers/rpi4b/fb/fb.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/dtbvfs.cpp -o build/kernel/src/dtbvfs.cpp.o",
+    "file": "kernel/src/dtbvfs.cpp",
+    "output": "build/kernel/src/dtbvfs.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/exceptions.cpp -o build/kernel/src/exceptions.cpp.o",
     "file": "kernel/src/exceptions.cpp",
-    "output": "build/src/exceptions.o"
+    "output": "build/kernel/src/exceptions.cpp.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/main.cpp -o build/src/main.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/font_data.cpp -o build/kernel/src/font_data.cpp.o",
+    "file": "kernel/src/font_data.cpp",
+    "output": "build/kernel/src/font_data.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/hmain.cpp -o build/kernel/src/hmain.cpp.o",
+    "file": "kernel/src/hmain.cpp",
+    "output": "build/kernel/src/hmain.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/irq.cpp -o build/kernel/src/irq.cpp.o",
+    "file": "kernel/src/irq.cpp",
+    "output": "build/kernel/src/irq.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/klog.cpp -o build/kernel/src/klog.cpp.o",
+    "file": "kernel/src/klog.cpp",
+    "output": "build/kernel/src/klog.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/kvfs.cpp -o build/kernel/src/kvfs.cpp.o",
+    "file": "kernel/src/kvfs.cpp",
+    "output": "build/kernel/src/kvfs.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/main.cpp -o build/kernel/src/main.cpp.o",
     "file": "kernel/src/main.cpp",
-    "output": "build/src/main.o"
+    "output": "build/kernel/src/main.cpp.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/vectors.S -o build/src/vectors.o",
-    "file": "kernel/src/vectors.S",
-    "output": "build/src/vectors.o"
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mem.cpp -o build/kernel/src/mem.cpp.o",
+    "file": "kernel/src/mem.cpp",
+    "output": "build/kernel/src/mem.cpp.o"
   },
   {
     "directory": "/home/rhacker/MoMiKernel",
-    "command": "clang++ -std=c++20 -Wall -Wextra -c builder/builder.cpp -o build/builder.o",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/allocator.cpp -o build/kernel/src/mm/allocator.cpp.o",
+    "file": "kernel/src/mm/allocator.cpp",
+    "output": "build/kernel/src/mm/allocator.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/mmu.cpp -o build/kernel/src/mm/mmu.cpp.o",
+    "file": "kernel/src/mm/mmu.cpp",
+    "output": "build/kernel/src/mm/mmu.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/slab.cpp -o build/kernel/src/mm/slab.cpp.o",
+    "file": "kernel/src/mm/slab.cpp",
+    "output": "build/kernel/src/mm/slab.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/mm/table.cpp -o build/kernel/src/mm/table.cpp.o",
+    "file": "kernel/src/mm/table.cpp",
+    "output": "build/kernel/src/mm/table.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/rootfs.cpp -o build/kernel/src/rootfs.cpp.o",
+    "file": "kernel/src/rootfs.cpp",
+    "output": "build/kernel/src/rootfs.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/scheduler.cpp -o build/kernel/src/scheduler.cpp.o",
+    "file": "kernel/src/scheduler.cpp",
+    "output": "build/kernel/src/scheduler.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/syscall.cpp -o build/kernel/src/syscall.cpp.o",
+    "file": "kernel/src/syscall.cpp",
+    "output": "build/kernel/src/syscall.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/tr.cpp -o build/kernel/src/tr.cpp.o",
+    "file": "kernel/src/tr.cpp",
+    "output": "build/kernel/src/tr.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/uart_shell.cpp -o build/kernel/src/uart_shell.cpp.o",
+    "file": "kernel/src/uart_shell.cpp",
+    "output": "build/kernel/src/uart_shell.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -c kernel/src/vfs.cpp -o build/kernel/src/vfs.cpp.o",
+    "file": "kernel/src/vfs.cpp",
+    "output": "build/kernel/src/vfs.cpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/SI.hpp -o build/kernel/inc/SI.hpp.o",
+    "file": "kernel/inc/SI.hpp",
+    "output": "build/kernel/inc/SI.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/TR.hpp -o build/kernel/inc/TR.hpp.o",
+    "file": "kernel/inc/TR.hpp",
+    "output": "build/kernel/inc/TR.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/app_info.hpp -o build/kernel/inc/app_info.hpp.o",
+    "file": "kernel/inc/app_info.hpp",
+    "output": "build/kernel/inc/app_info.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/config.hpp -o build/kernel/inc/config.hpp.o",
+    "file": "kernel/inc/config.hpp",
+    "output": "build/kernel/inc/config.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/devices/gicv3.hpp -o build/kernel/inc/devices/gicv3.hpp.o",
+    "file": "kernel/inc/devices/gicv3.hpp",
+    "output": "build/kernel/inc/devices/gicv3.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/devices/ns16550.hpp -o build/kernel/inc/devices/ns16550.hpp.o",
+    "file": "kernel/inc/devices/ns16550.hpp",
+    "output": "build/kernel/inc/devices/ns16550.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/devices/pl011.hpp -o build/kernel/inc/devices/pl011.hpp.o",
+    "file": "kernel/inc/devices/pl011.hpp",
+    "output": "build/kernel/inc/devices/pl011.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/drivers/opi5+/watchdog.hpp -o build/kernel/inc/drivers/opi5+/watchdog.hpp.o",
+    "file": "kernel/inc/drivers/opi5+/watchdog.hpp",
+    "output": "build/kernel/inc/drivers/opi5+/watchdog.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/drivers/rpi4b/fb/fb.hpp -o build/kernel/inc/drivers/rpi4b/fb/fb.hpp.o",
+    "file": "kernel/inc/drivers/rpi4b/fb/fb.hpp",
+    "output": "build/kernel/inc/drivers/rpi4b/fb/fb.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/drivers/rpi4b/uart.hpp -o build/kernel/inc/drivers/rpi4b/uart.hpp.o",
+    "file": "kernel/inc/drivers/rpi4b/uart.hpp",
+    "output": "build/kernel/inc/drivers/rpi4b/uart.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/dtbvfs.hpp -o build/kernel/inc/dtbvfs.hpp.o",
+    "file": "kernel/inc/dtbvfs.hpp",
+    "output": "build/kernel/inc/dtbvfs.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/exceptions.hpp -o build/kernel/inc/exceptions.hpp.o",
+    "file": "kernel/inc/exceptions.hpp",
+    "output": "build/kernel/inc/exceptions.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/font.hpp -o build/kernel/inc/font.hpp.o",
+    "file": "kernel/inc/font.hpp",
+    "output": "build/kernel/inc/font.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/irq.hpp -o build/kernel/inc/irq.hpp.o",
+    "file": "kernel/inc/irq.hpp",
+    "output": "build/kernel/inc/irq.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/klog.hpp -o build/kernel/inc/klog.hpp.o",
+    "file": "kernel/inc/klog.hpp",
+    "output": "build/kernel/inc/klog.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/kvfs.hpp -o build/kernel/inc/kvfs.hpp.o",
+    "file": "kernel/inc/kvfs.hpp",
+    "output": "build/kernel/inc/kvfs.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/mm/allocator.hpp -o build/kernel/inc/mm/allocator.hpp.o",
+    "file": "kernel/inc/mm/allocator.hpp",
+    "output": "build/kernel/inc/mm/allocator.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/mm/mem.hpp -o build/kernel/inc/mm/mem.hpp.o",
+    "file": "kernel/inc/mm/mem.hpp",
+    "output": "build/kernel/inc/mm/mem.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/mm/mmu.hpp -o build/kernel/inc/mm/mmu.hpp.o",
+    "file": "kernel/inc/mm/mmu.hpp",
+    "output": "build/kernel/inc/mm/mmu.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/mm/slab.hpp -o build/kernel/inc/mm/slab.hpp.o",
+    "file": "kernel/inc/mm/slab.hpp",
+    "output": "build/kernel/inc/mm/slab.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/mm/slab_typed.hpp -o build/kernel/inc/mm/slab_typed.hpp.o",
+    "file": "kernel/inc/mm/slab_typed.hpp",
+    "output": "build/kernel/inc/mm/slab_typed.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/mm/table.hpp -o build/kernel/inc/mm/table.hpp.o",
+    "file": "kernel/inc/mm/table.hpp",
+    "output": "build/kernel/inc/mm/table.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/mmfinder.hpp -o build/kernel/inc/mmfinder.hpp.o",
+    "file": "kernel/inc/mmfinder.hpp",
+    "output": "build/kernel/inc/mmfinder.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/primitives/ringbuffer.hpp -o build/kernel/inc/primitives/ringbuffer.hpp.o",
+    "file": "kernel/inc/primitives/ringbuffer.hpp",
+    "output": "build/kernel/inc/primitives/ringbuffer.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/rootfs.hpp -o build/kernel/inc/rootfs.hpp.o",
+    "file": "kernel/inc/rootfs.hpp",
+    "output": "build/kernel/inc/rootfs.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/scheduler.hpp -o build/kernel/inc/scheduler.hpp.o",
+    "file": "kernel/inc/scheduler.hpp",
+    "output": "build/kernel/inc/scheduler.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/spinlock.hpp -o build/kernel/inc/spinlock.hpp.o",
+    "file": "kernel/inc/spinlock.hpp",
+    "output": "build/kernel/inc/spinlock.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/syscall.hpp -o build/kernel/inc/syscall.hpp.o",
+    "file": "kernel/inc/syscall.hpp",
+    "output": "build/kernel/inc/syscall.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/types.hpp -o build/kernel/inc/types.hpp.o",
+    "file": "kernel/inc/types.hpp",
+    "output": "build/kernel/inc/types.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/uart_shell.hpp -o build/kernel/inc/uart_shell.hpp.o",
+    "file": "kernel/inc/uart_shell.hpp",
+    "output": "build/kernel/inc/uart_shell.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/vfs.hpp -o build/kernel/inc/vfs.hpp.o",
+    "file": "kernel/inc/vfs.hpp",
+    "output": "build/kernel/inc/vfs.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -target aarch64-none-elf -std=c++20 -ffreestanding -fno-exceptions -fno-rtti -mgeneral-regs-only -Wall -Wextra -Ikernel/inc -mstrict-align -x c++-header -c kernel/inc/vtables.hpp -o build/kernel/inc/vtables.hpp.o",
+    "file": "kernel/inc/vtables.hpp",
+    "output": "build/kernel/inc/vtables.hpp.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang -target aarch64-none-elf -std=gnu17 -O2 -ffreestanding -mgeneral-regs-only -mstrict-align -Wall -Wextra -c user/hello.c -o build/user/hello.c.o",
+    "file": "user/hello.c",
+    "output": "build/user/hello.c.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang -target aarch64-none-elf -std=gnu17 -O2 -ffreestanding -mgeneral-regs-only -mstrict-align -Wall -Wextra -x c-header -c user/momi.h -o build/user/momi.h.o",
+    "file": "user/momi.h",
+    "output": "build/user/momi.h.o"
+  },
+  {
+    "directory": "/home/rhacker/MoMiKernel",
+    "command": "clang++ -std=c++20 -Wall -Wextra -c builder/builder.cpp -o build/builder/builder.cpp.o",
     "file": "builder/builder.cpp",
-    "output": "build/builder.o"
+    "output": "build/builder/builder.cpp.o"
   }
 ]
