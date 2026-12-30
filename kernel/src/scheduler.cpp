@@ -9,13 +9,44 @@
 #include "mm/mmu.hpp"
 #include "mm/slab_typed.hpp"
 #include "mm/table.hpp"
+#include "spinlock.hpp"
 #include "types.hpp"
 #include "vfs.hpp"
 MOMI_NAMESPACE_BEGIN
 
+Memory::ObjectCache<File> g_openFiles;
+
 namespace {
+    u64 g_next_id = 1;
+
+    constexpr u32 STACK_ORDER = 2;
+    SpinLock g_list_lock;
+    Process* g_list = nullptr;
+
+    bool make_stack(Process& p) {
+        p.stack_pa = Memory::palloc(STACK_ORDER);
+        if (p.stack_pa == Memory::PA_INVALID) return false;
+        u8* top = static_cast<u8*>(phys_to_virt(p.stack_pa)) + (Memory::PAGE_SIZE << STACK_ORDER);
+        p.frame = reinterpret_cast<Arch::TrapFrame*>(top) - 1;
+        *p.frame = {};
+        return true;
+    };
+
+    void add(Process& p) {
+        LockGuard g(g_list_lock);
+        p.id = g_next_id++;
+        if (!g_list){ p.next = &p; g_list = &p; }
+        else        { p.next = g_list->next; g_list->next = &p; }
+    }
+
+    [[noreturn]] void thread_exit() {
+        g_current->dead = true;
+        for (;;) asm volatile("wfi");
+    }
+
     Memory::ObjectCache<Memory::VMM> g_vmms;
     Memory::ObjectCache<Process> g_processes;
+    // Memory::ObjectCache<File> g_files;
 };
 
 constexpr u64 USER_STACK_TOP    = 0x80000000;
@@ -39,9 +70,8 @@ extern "C" [[noreturn]] void enter_frame(Arch::TrapFrame* f);
         "msr sp_el0, %2"
         :: "r"(p.pvmm->root()), "r"(tcr), "r"(p.user_sp) : "memory"
     );
-    alignas(16) Arch::TrapFrame f = p.frame;
     g_current = &p;
-    enter_frame(&f);
+    enter_frame(p.frame);
 } 
 
 bool map_user(Memory::VMM &vmm, uint64_t va, uint64_t size, const void *src, uint64_t src_size, const Memory::PageAttrs &attrs) {
@@ -80,6 +110,7 @@ void free_user(Memory::VMM &vmm, uint64_t va, uint64_t size) {
 }
 
 void init_scheduler(ProgramImage) {
+    g_openFiles.init();
     g_vmms.init();
     g_processes.init();
 };
@@ -115,11 +146,14 @@ int create_process(ProgramImage program, Process &out) {
         goto fail;
     }
 
+    if (!make_stack(out)) goto fail;
+
+
     out.pvmm    = vmm;
     out.user_sp = USER_STACK_TOP;
-    out.frame   = {};
-    out.frame.elr   = USER_CODE_BASE;
-    out.frame.spsr  = 0;
+    out.frame->elr   = USER_CODE_BASE;
+    out.frame->spsr  = 0;
+    add(out);
     return OK;
 
     // wanna try these
@@ -148,5 +182,54 @@ bool copy_from_user(Memory::VMM& vmm, void* dst, u64 va, u64 len) {
     }
     return true;
 }
+
+Process* create_kthread(void (*fn)()) {
+    Process* p = g_processes.create();
+    if (!p) return nullptr;
+    if (!make_stack(*p)) {g_processes.destroy(p); return nullptr; }
+    p->frame->elr   = reinterpret_cast<u64>(fn);
+    p->frame->x[30] = reinterpret_cast<u64>(thread_exit);
+    p->frame->spsr  = 0x5;
+    add(*p);
+    return p;
+}
+
+Arch::TrapFrame* yield(Arch::TrapFrame* f) {
+    if (!g_current) return f;
+    g_current->frame = f;
+    if (g_current->pvmm) asm volatile("mrs %0, sp_el0" : "=r"(g_current->user_sp));
+
+    Process* n = g_current->next;
+    while (n != g_current && n->dead) n = n->next;
+    g_current = n;
+
+    if (n->pvmm) {
+        asm volatile(   "msr sp_el0, %0\n\t"
+                        "msr ttbr0_el1, %1\n\tisb\n\t"
+                        "tlbi vmalle1\n\tdsb nsh\n\tisb"
+                        :: "r"(n->user_sp), "r"(n->pvmm->root()) : "memory");
+    }
+    return n->frame;
+}
+
+bool copy_to_user(Memory::VMM& vmm, u64 va, const void* src, u64 len) {
+    constexpr u64 USER_END = 1ull << 39;
+    if (va >= USER_END || len > USER_END - va) return false;
+
+    const u8* s = static_cast<const u8*>(src);
+    while (len) {
+        const u64 pa = vmm.translate(va);
+        if (pa == Memory::PA_INVALID) return false;
+
+        u64 n = Memory::PAGE_SIZE - (va & (Memory::PAGE_SIZE - 1));
+        if (n > len) n = len;
+        __builtin_memcpy(phys_to_virt(pa), s, n);
+        s += n; va += n; len -= n;
+    }
+    return true;
+}
+
+File* create_file()         { return g_openFiles.create(); }
+void  destroy_file(File* f) { g_openFiles.destroy(f); }
 
 MOMI_NAMESPACE_END

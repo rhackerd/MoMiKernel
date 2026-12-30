@@ -3,6 +3,7 @@
 
 #include "SI.hpp"
 #include "TR.hpp"
+#include "app_info.hpp"
 #include "config.hpp"
 #include "devices/ns16550.hpp"
 #include "devices/pl011.hpp"
@@ -277,7 +278,7 @@ static void tree(Node* dir, u32 depth = 0) {
 void timer_arm() {
     u64 hz;
     asm volatile("mrs %0, cntfrq_el0" : "=r"(hz));
-    asm volatile("msr cntv_tval_el0, %0\n\tisb" :: "r"(hz));
+    asm volatile("msr cntv_tval_el0, %0\n\tisb" :: "r"(hz * 3 / 1000));
 }
 
 void on_timer(u64) { 
@@ -290,6 +291,10 @@ extern "C" const char test_program_start[];
 extern "C" const char test_program_end[];
 
 static Process g_first; 
+
+    static void spin() { for (volatile u64 i = 0; i < 2; i = i + 1) {} }
+    static void thread_a() { for (;;) { spin(); } }
+    static void thread_b() { for (;;) { spin(); } }
 
 extern "C" [[noreturn]] void kmain_high() {
     using namespace MoMi_Kernel::Memory;
@@ -328,6 +333,8 @@ extern "C" [[noreturn]] void kmain_high() {
     Node* root = FS_Root();
 
     if (!KVFS_Init(root)) halt();
+
+    if (!AppInfoVfsInit()) halt();
 
     if (dtb_to_vfs(phys_to_virt(g_dtb_pa)) != OK) halt();
 
@@ -403,6 +410,8 @@ extern "C" [[noreturn]] void kmain_high() {
         kprint(got == want ? "code: ok\n\r" : "code: wrong\n\r");
     }
 
+    // before enter_process(g_first):
+    if (!create_kthread(thread_a) || !create_kthread(thread_b)) kprint("threads: failed\n\r");
     enter_process(g_first);
 
     bool restart = 0;

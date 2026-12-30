@@ -203,4 +203,23 @@ Node* FS_Parent(Node* n) {
     return p ? &p->node : n;
 }
 
+int FS_Open(const char *path, unsigned long len, Node **out) {
+    if (!path || !out || len == 0 || path[0] != '/') return E_INVAL;
+    Node* dir = FS_Root();
+    usize i = 0;
+    for (;;) {
+        while (i < len && path[i] == '/') i++;
+        const usize start = i;
+        while (i < len && path[i] != '/') i++;
+        const bool last = i == len;
+
+        Node* next = nullptr;
+        const int r = i == start ? E_INVAL : dir->ops->lookup(dir, path + start, i - start, last ? NodeType::File : NodeType::Dir, &next);
+        if (dir != FS_Root()) dir->ops->release(dir);
+        if (r!= OK) return r;
+        if (last) { *out = next; return OK; }
+        dir = next;
+    }
+}
+
 MOMI_NAMESPACE_END

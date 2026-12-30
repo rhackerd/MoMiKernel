@@ -64,7 +64,9 @@ exc_common:
     mov     x1, sp
     bl      exception_dispatch
 
-exc_restore:
+.global enter_frame
+enter_frame:
+    mov     sp, x0
     ldp     x1, x2, [sp, #248]
     msr     elr_el1, x1
     msr     spsr_el1, x2
@@ -87,8 +89,3 @@ exc_restore:
     ldp     x0,  x1,  [sp, #0]
     add     sp, sp, #FRAME_SIZE
     eret
-
-.global enter_frame
-enter_frame:
-    mov sp, x0
-    b   exc_restore

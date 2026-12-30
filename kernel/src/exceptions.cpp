@@ -6,12 +6,21 @@
 #include "irq.hpp"
 #include "klog.hpp"
 #include "syscall.hpp"
+#include "scheduler.hpp"
 
 extern "C" char exception_vectors[];
 
 MOMI_NAMESPACE_BEGIN
 
 namespace Arch {
+
+    void _put(const char* s) { kprint(s); }
+    void _putc(char c)       { _kprint(&c, 1); }
+    void _put_hex(u64 v) {
+        char b[19] = "0x";
+        for (u32 i = 0; i < 16; i++) b[2 + i] = "0123456789abcdef"[(v >> (60 - 4 * i)) & 0xF];
+        kprint(b);
+    }
 
     void install_vectors() {
         asm volatile("msr vbar_el1, %0\n\tisb" :: "r"(exception_vectors) : "memory");
@@ -50,7 +59,6 @@ namespace Arch {
         }
 
         void put_reg(const char* name, u64 v) {
-            using namespace Driver::PL011;
             _put(name); _put_hex(v); _putc('\n');
         }
     }
@@ -81,15 +89,15 @@ namespace Arch {
 MOMI_NAMESPACE_END
 
 // Called from vectors.S. Nothing is handled yet, so every exception is fatal.
-extern "C" void exception_dispatch(u64 kind, MoMi_Kernel::Arch::TrapFrame* f) {
+extern "C" MoMi_Kernel::Arch::TrapFrame* exception_dispatch(u64 kind, MoMi_Kernel::Arch::TrapFrame* f) {
     if ((kind == 5 || kind == 9) && MoMi_Kernel::g_irq) {
         MoMi_Kernel::g_irq->handle();
-        return;
+        return MoMi_Kernel::yield(f);
     }
 
     if (kind == 8 && ((f->esr >> 26) & 0x3F) == 0x15) {
         MoMi_Kernel::syscall(f);
-        return;
+        return f;
     }
 
     MoMi_Kernel::Arch::panic_frame(f);

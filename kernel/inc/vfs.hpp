@@ -25,7 +25,10 @@ enum : int {
     E_EXIST = -17,
     E_NOSPC = -28,
     E_NOSYS = -38,
-    E_BUSY  = -16
+    E_BUSY  = -16,
+    E_BADF  = -9,
+    E_FAULT = -14,
+    E_MFILE = -24,
 };
 
 struct NodeOps;
